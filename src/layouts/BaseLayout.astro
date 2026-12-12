@@ -24,7 +24,7 @@ const {
 } = Astro.props;
 
 const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — Independent Developer & Game Collective`;
-const siteOrigin = Astro.site ?? new URL('https://gaithameer004-dotcom.github.io');
+const siteOrigin = Astro.site ?? new URL('https://oylancha.github.io');
 const canonicalUrl = toAbsoluteUrl(Astro.url.pathname, siteOrigin);
 const ogImageUrl = toAbsoluteUrl(ogImage, siteOrigin);
 ---

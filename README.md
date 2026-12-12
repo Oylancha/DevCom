@@ -13,10 +13,10 @@ npm run build     # Build static output into ./dist
 npm run preview   # Preview built ./dist locally
 ```
 
-To test a GitHub Pages subpath build locally (e.g. `https://gaithameer004-dotcom.github.io/DevCom/`):
+To test a GitHub Pages subpath build locally (e.g. `https://oylancha.github.io/DevCom/`):
 
 ```bash
-SITE_URL="https://gaithameer004-dotcom.github.io" BASE_PATH="/DevCom" npm run build
+SITE_URL="https://oylancha.github.io" BASE_PATH="/DevCom" npm run build
 npm run preview
 ```
 

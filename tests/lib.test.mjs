@@ -8,7 +8,7 @@ test('withBase handles root base correctly', () => {
   assert.equal(withBase('/projects/', '/'), '/projects/');
   assert.equal(withBase('projects/', '/'), '/projects/');
   assert.equal(withBase('/members/islam-elmurzaev/', '/'), '/members/islam-elmurzaev/');
-  assert.equal(withBase('https://github.com/gaithameer004-dotcom/DevCom', '/'), 'https://github.com/gaithameer004-dotcom/DevCom');
+  assert.equal(withBase('https://github.com/Oylancha/DevCom', '/'), 'https://github.com/Oylancha/DevCom');
   assert.equal(withBase('mailto:islam.elmurzaev.2004@gmail.com', '/'), 'mailto:islam.elmurzaev.2004@gmail.com');
   assert.equal(withBase('#top', '/'), '#top');
 });
@@ -23,18 +23,18 @@ test('withBase handles subpath base without double-prefixing', () => {
 });
 
 test('toAbsoluteUrl produces canonical and OG URLs cleanly', () => {
-  const site = 'https://gaithameer004-dotcom.github.io';
+  const site = 'https://oylancha.github.io';
   assert.equal(
     toAbsoluteUrl('/og-default.png', site, '/DevCom/'),
-    'https://gaithameer004-dotcom.github.io/DevCom/og-default.png'
+    'https://oylancha.github.io/DevCom/og-default.png'
   );
   assert.equal(
     toAbsoluteUrl('/DevCom/_astro/cover.webp', site, '/DevCom/'),
-    'https://gaithameer004-dotcom.github.io/DevCom/_astro/cover.webp'
+    'https://oylancha.github.io/DevCom/_astro/cover.webp'
   );
   assert.equal(
     toAbsoluteUrl('/projects/nenanmott/', site, '/'),
-    'https://gaithameer004-dotcom.github.io/projects/nenanmott/'
+    'https://oylancha.github.io/projects/nenanmott/'
   );
   assert.equal(
     toAbsoluteUrl('https://cdn.github.io/card.png', site, '/DevCom/'),

@@ -44,7 +44,7 @@ const formattedDate = data.publishedAt.toLocaleDateString('en-US', {
   month: 'long',
   day: 'numeric',
 });
-const siteOrigin = Astro.site ?? new URL('https://gaithameer004-dotcom.github.io');
+const siteOrigin = Astro.site ?? new URL('https://oylancha.github.io');
 const canonicalUrl = toAbsoluteUrl(Astro.url.pathname, siteOrigin);
 const ogImageSrc = (data.ogImage ?? data.coverImage)?.src ?? '/og-default.png';
 ---

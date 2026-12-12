@@ -5,9 +5,9 @@ export const SITE = {
     'An independent collective of developers and game makers building apps, games, and web platforms.',
   independenceNote:
     'Built by independent developers and game makers — every member retains 100% ownership of their solo projects and startups.',
-  githubOrg: 'https://github.com/gaithameer004-dotcom/DevCom',
+  githubOrg: 'https://github.com/Oylancha/DevCom',
   socials: [
-    { label: 'GitHub', href: 'https://github.com/gaithameer004-dotcom/DevCom' },
+    { label: 'GitHub', href: 'https://github.com/Oylancha/DevCom' },
   ],
   nav: [
     { label: 'Projects', href: '/projects/' },
