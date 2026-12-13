@@ -17,9 +17,11 @@ const [allProjects, allMembers, allUpdates] = await Promise.all([
 const sortedMembers = [...allMembers].sort((a, b) => a.data.order - b.data.order);
 const memberNames = new Map(sortedMembers.map((m) => [m.id, m.data.name]));
 
+const { home } = SITE;
+
 const featuredProjects = sortProjects(allProjects)
   .filter((p) => p.data.featured)
-  .slice(0, 6);
+  .slice(0, home.featuredLimit || 4);
 
 const latestUpdate = [...allUpdates].sort(
   (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
@@ -34,23 +36,33 @@ const latestUpdate = [...allUpdates].sort(
         data-i18n="hero-tagline"
         class="text-4xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-6xl sm:leading-[1.06]"
       >
-        {SITE.tagline}
+        {home.heroTitle || SITE.tagline}
       </h1>
+
+      {home.heroSubtitle && (
+        <p
+          style="--delay: 50ms"
+          data-i18n="hero-subtitle"
+          class="max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg"
+        >
+          {home.heroSubtitle}
+        </p>
+      )}
 
       <div style="--delay: 90ms" class="flex flex-wrap items-center gap-3 pt-1">
         <a
-          href={withBase('/projects/')}
+          href={withBase(home.primaryCtaHref || '/projects/')}
           data-i18n="hero-cta-projects"
           class="btn-press btn-accent inline-flex items-center rounded-full px-6 py-2.5 text-sm font-semibold"
         >
-          Explore Projects →
+          {home.primaryCtaLabel}
         </a>
         <a
-          href={withBase('/contact/')}
+          href={withBase(home.secondaryCtaHref || '/contact/')}
           data-i18n="hero-cta-contact"
           class="btn-press liquid-glass liquid-glass-interactive inline-flex items-center rounded-full px-6 py-2.5 text-sm font-medium text-[var(--text)]"
         >
-          Collaborate or Connect
+          {home.secondaryCtaLabel}
         </a>
       </div>
     </div>
@@ -84,8 +96,8 @@ const latestUpdate = [...allUpdates].sort(
   </section>
 
   {
-    latestUpdate && (
-      <section data-reveal class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    home.showLatestUpdate && latestUpdate && (
+  <section data-reveal class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p data-i18n="sec-from-lab" class="text-xs font-semibold tracking-tight text-[var(--accent)]">
@@ -175,6 +187,8 @@ const latestUpdate = [...allUpdates].sort(
     )
   }
 
+  {
+    home.showBuilders && (
   <section data-reveal class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
@@ -235,18 +249,21 @@ const latestUpdate = [...allUpdates].sort(
       }
     </div>
   </section>
+    )
+  }
 
+  {
+    home.showBottomCta && (
   <section data-reveal class="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
     <div
       class="liquid-glass flex flex-col justify-between gap-6 rounded-3xl p-6 sm:flex-row sm:items-center sm:p-8"
     >
       <div class="max-w-xl space-y-1.5">
         <h2 data-i18n="cta-title" class="text-xl font-semibold tracking-tight text-[var(--text)]">
-          Building something or hosting an event?
+          {home.ctaTitle}
         </h2>
         <p data-i18n="cta-body" class="text-sm leading-relaxed text-[var(--text-muted)]">
-          We love meeting conference organizers, external artists and audio partners, and developers
-          shipping independent work.
+          {home.ctaBody}
         </p>
       </div>
       <div class="flex flex-wrap gap-3">
@@ -263,9 +280,11 @@ const latestUpdate = [...allUpdates].sort(
           data-i18n="cta-contact-btn"
           class="btn-press btn-accent inline-flex items-center rounded-full px-5 py-2.5 text-sm font-semibold"
         >
-          Contact Us
+          {home.ctaButtonLabel}
         </a>
       </div>
     </div>
   </section>
+    )
+  }
 </BaseLayout>

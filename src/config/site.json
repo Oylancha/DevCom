@@ -1,0 +1,66 @@
+{
+  "name": "DevCom",
+  "shortName": "DevCom",
+  "tagline": "An independent collective of developers and game makers building apps, games, and web platforms.",
+  "independenceNote": "Built by independent developers and game makers — every member retains 100% ownership of their solo projects and startups.",
+  "githubOrg": "https://github.com/Oylancha/DevCom",
+  "socials": [
+    {
+      "label": "GitHub",
+      "href": "https://github.com/Oylancha/DevCom"
+    }
+  ],
+  "nav": [
+    {
+      "label": "Projects",
+      "href": "/projects/"
+    },
+    {
+      "label": "Members",
+      "href": "/members/"
+    },
+    {
+      "label": "Updates",
+      "href": "/updates/"
+    },
+    {
+      "label": "Contact",
+      "href": "/contact/"
+    }
+  ],
+  "home": {
+    "heroTitle": "An independent collective of developers and game makers building apps, games, and web platforms.",
+    "heroSubtitle": "",
+    "primaryCtaLabel": "Explore Projects →",
+    "primaryCtaHref": "/projects/",
+    "secondaryCtaLabel": "Collaborate or Connect",
+    "secondaryCtaHref": "/contact/",
+    "featuredLimit": 4,
+    "showLatestUpdate": true,
+    "showBuilders": true,
+    "showBottomCta": true,
+    "ctaTitle": "Building something or hosting an event?",
+    "ctaBody": "We love meeting conference organizers, external artists and audio partners, and developers shipping independent work.",
+    "ctaButtonLabel": "Contact Us",
+    "i18n": {
+      "ru": {
+        "hero-tagline": "Независимое объединение разработчиков и создателей игр: мы делаем приложения, игры и веб-платформы.",
+        "hero-subtitle": "",
+        "hero-cta-projects": "Смотреть проекты →",
+        "hero-cta-contact": "Сотрудничество и контакты",
+        "cta-title": "Создаёте проект или организуете событие?",
+        "cta-body": "Мы всегда рады знакомству с организаторами конференций, художниками, звукорежиссёрами и независимыми разработчиками.",
+        "cta-contact-btn": "Связаться"
+      },
+      "tr": {
+        "hero-tagline": "Uygulamalar, oyunlar ve web platformları geliştiren bağımsız geliştirici ve oyun yapımcısı kolektifi.",
+        "hero-subtitle": "",
+        "hero-cta-projects": "Projeleri İncele →",
+        "hero-cta-contact": "İş Birliği veya İletişim",
+        "cta-title": "Bir şey mi geliştiriyorsunuz veya etkinlik mi düzenliyorsunuz?",
+        "cta-body": "Konferans organizatörleri, sanatçılar, ses tasarımcıları ve bağımsız işler çıkaran geliştiricilerle tanışmaktan mutluluk duyarız.",
+        "cta-contact-btn": "İletişime Geç"
+      }
+    }
+  }
+}
