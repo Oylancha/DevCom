@@ -1,87 +1,66 @@
-name: Islam Elmurzaev
+name: "Islam Elmurzaev"
 handle: "@Oylancha"
-role: Full-Stack, Mobile & Game Developer
-location: Istanbul, Turkey
+role: "Full-Stack, Mobile & Game Developer"
+location: "Istanbul, Turkey"
 focusAreas:
-  - Language Tech
-  - Full-Stack Web
-  - Mobile & Flutter
-  - Game Development
-shortBio: >-
-  Builds language preservation apps, full-stack web platforms, and Godot games.
-bio: >-
-  I'm a developer passionate about building things that matter — from language
-  preservation tools to interactive games to clean, modern websites. I enjoy
-  the full spectrum of development: designing interfaces, writing backend logic,
-  and shipping polished products. When I'm not coding, I'm exploring new
-  technologies, working on creative projects, or finding new ways to blend
-  culture with tech.
+  - "Language Tech"
+  - "Full-Stack Web"
+  - "Mobile & Flutter"
+  - "Game Development"
+shortBio: "Builds language preservation apps, full-stack web platforms, and Godot games."
+bio: "I'm a developer passionate about building things that matter — from language preservation tools to interactive games to clean, modern websites. I enjoy the full spectrum of development: designing interfaces, writing backend logic, and shipping polished products. When I'm not coding, I'm exploring new technologies, working on creative projects, or finding new ways to blend culture with tech."
 story:
-  - >-
-    I was born and raised in Urus-Martan, a small town in Chechnya. Growing up,
-    I was always into a mix of studying and sports, but during my school years,
-    I really went all-in on my education. Around middle school, I started
-    learning English and made up my mind that I wanted to study abroad. That was
-    also when my childhood interest in tech hit a whole new level — exploring
-    how systems work and teaching myself programming.
-  - >-
-    In high school, I actually started preparing to become an architect. My dad
-    is an architect, so I planned to get my bachelor's in it and even created 3D
-    projects and artwork during that phase. At the very last second, I pivoted
-    to Computer Engineering.
-  - >-
-    In 2022, I moved to Istanbul and started my bachelor's at Istanbul Beykent
-    University, learning C, C++, C#, Java, Assembly, and SQL and graduating with
-    a 3.51 GPA. Outside of engineering, I got into photography (Adobe Lightroom)
-    and video editing (CapCut), and in 2025 committed seriously to strength
-    training in the gym.
+  - "I was born and raised in Urus-Martan, a small town in Chechnya. Growing up, I was always into a mix of studying and sports, but during my school years, I really went all-in on my education. Around middle school, I started learning English and made up my mind that I wanted to study abroad. That was also when my childhood interest in tech hit a whole new level — exploring how systems work and teaching myself programming."
+  - "In high school, I actually started preparing to become an architect. My dad is an architect, so I planned to get my bachelor's in it and even created 3D projects and artwork during that phase. At the very last second, I pivoted to Computer Engineering."
+  - "In 2022, I moved to Istanbul and started my bachelor's at Istanbul Beykent University, learning C, C++, C#, Java, Assembly, and SQL and graduating with a 3.51 GPA. Outside of engineering, I got into photography (Adobe Lightroom) and video editing (CapCut), and in 2025 committed seriously to strength training in the gym."
 hobbies:
-  - title: Photography & Video Editing
-    description: Taking photos and editing videos in Lightroom and CapCut to keep sharpening the craft.
-  - title: Pop-Science & Lectures
-    description: Deeply curious about neurobiology, biology, physics, and how complex systems work.
-  - title: The Gym
-    description: Consistent strength training as a core part of my daily routine.
-  - title: Exploring & Mapping
-    description: Wandering through new neighborhoods and adding places, photos, and details to Google Maps.
-  - title: Organizing
-    description: Putting files, workspaces, and physical things into clean order.
+  - title: "Photography & Video Editing"
+    description: "Taking photos and editing videos in Lightroom and CapCut to keep sharpening the craft."
+  - title: "Pop-Science & Lectures"
+    description: "Deeply curious about neurobiology, biology, physics, and how complex systems work."
+  - title: "The Gym"
+    description: "Consistent strength training as a core part of my daily routine."
+  - title: "Exploring & Mapping"
+    description: "Wandering through new neighborhoods and adding places, photos, and details to Google Maps."
+  - title: "Organizing"
+    description: "Putting files, workspaces, and physical things into clean order."
 joinedYear: 2026
 order: 5
 education:
-  - degree: MSc in Mechanical Engineering
-    institution: Istanbul Beykent University
-    period: In Progress
-  - degree: BSc in Computer Engineering
-    institution: Istanbul Beykent University
+  - degree: "MSc in Mechanical Engineering"
+    institution: "Istanbul Beykent University"
+    period: "In Progress"
+  - degree: "BSc in Computer Engineering"
+    institution: "Istanbul Beykent University"
     period: "2022 – 2026"
-    note: Graduated with a 3.51 GPA.
-  - degree: High School Diploma
-    institution: MBOU Gymnasium N5, Russia
+    note: "Graduated with a 3.51 GPA."
+  - degree: "High School Diploma"
+    institution: "MBOU Gymnasium N5, Russia"
     period: "2022"
-    note: Perfect grades, Student of the Year (2021), and regional English Olympiad winner.
+    note: "Perfect grades, Student of the Year (2021), and regional English Olympiad winner."
 languages:
-  - name: Russian
-    level: Native
-  - name: Chechen
-    level: Native
-  - name: English
-    level: C1 Advanced
-  - name: Turkish
-    level: B1–B2 Intermediate
+  - name: "Russian"
+    level: "Native"
+  - name: "Chechen"
+    level: "Native"
+  - name: "English"
+    level: "C1 Advanced"
+  - name: "Turkish"
+    level: "B1–B2 Intermediate"
 techStack:
-  - JavaScript
-  - HTML / CSS
-  - React
-  - Node.js
-  - Python
-  - FastAPI
-  - Flutter / Dart
-  - SQL
-  - Godot
-  - Git
-  - Docker
+  - "JavaScript"
+  - "HTML / CSS"
+  - "React"
+  - "Node.js"
+  - "Python"
+  - "FastAPI"
+  - "Flutter / Dart"
+  - "SQL"
+  - "Godot"
+  - "Git"
+  - "Docker"
 links:
-  github: https://github.com/Oylancha
-  linkedin: https://tr.linkedin.com/in/islam-elmurzaev-1bb155248
-  email: islam.elmurzaev.2004@gmail.com
+  github: "https://github.com/Oylancha"
+  linkedin: "https://tr.linkedin.com/in/islam-elmurzaev-1bb155248"
+  email: "islam.elmurzaev.2004@gmail.com"
+  website: "https://oylancha.github.io/portfolio/index.html"

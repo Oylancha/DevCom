@@ -10,6 +10,7 @@ tags:
   - "launch"
   - "astro"
   - "portfolio"
+draft: false
 ---
 
 The **DevCom** site is live on GitHub Pages. It brings together member profiles, project breakdowns, and build updates in one fast static Astro site.
