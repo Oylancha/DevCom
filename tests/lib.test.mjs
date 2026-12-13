@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { withBase, toAbsoluteUrl } from '../src/lib/url.ts';
 import { getReadingTime } from '../src/lib/readingTime.ts';
+import { resolveOrderedProjects } from '../src/lib/projects.ts';
 import {
   isValidSlug,
   parseMarkdownDocument,
@@ -91,4 +92,20 @@ test('adminSerialization round-trips member YAML and project/update Markdown', (
     serializeMarkdownDocument(projectParsed.data, projectParsed.body)
   );
   assert.deepEqual(projectRoundTrip, projectParsed);
+});
+
+test('resolveOrderedProjects honors configured order and falls back to featured', () => {
+  const sample = [
+    { id: 'a', data: { title: 'A', featured: false, year: 2025 } },
+    { id: 'b', data: { title: 'B', featured: true, featuredOrder: 2, year: 2025 } },
+    { id: 'c', data: { title: 'C', featured: true, featuredOrder: 1, year: 2026 } },
+  ];
+  assert.deepEqual(
+    resolveOrderedProjects(sample, ['a', 'b'], 4).map((p) => p.id),
+    ['a', 'b']
+  );
+  assert.deepEqual(
+    resolveOrderedProjects(sample, [], 4).map((p) => p.id),
+    ['c', 'b']
+  );
 });

@@ -6,6 +6,7 @@ import OwnershipBadge from '../../components/common/OwnershipBadge.astro';
 import MediaGallery from '../../components/projects/MediaGallery.astro';
 import {
   CATEGORY_LABELS,
+  getProjectVisualTheme,
   OWNERSHIP_META,
   STATUS_LABELS,
   UPDATE_TYPE_LABELS,
@@ -47,6 +48,7 @@ const externalLinkLabels: Array<{ key: keyof typeof data.links; label: string; i
 
 const activeLinks = externalLinkLabels.filter((item) => Boolean(data.links[item.key]));
 const ogImageSrc = (data.ogImage ?? data.coverImage).src;
+const visualTheme = getProjectVisualTheme(id, data.category);
 ---
 
 <BaseLayout
@@ -66,18 +68,18 @@ const ogImageSrc = (data.ogImage ?? data.coverImage).src;
         <OwnershipBadge ownership={data.ownership} />
         <span
           data-i18n={`cat-${data.category}`}
-          class="liquid-recess rounded-full px-3 py-1 font-mono text-[11px] text-[var(--text-secondary)]"
+          class="paper-recess rounded-full px-3 py-1 font-mono text-[11px] font-medium text-[var(--text-secondary)]"
         >
           {CATEGORY_LABELS[data.category]}
         </span>
-        <span class="liquid-recess rounded-full px-3 py-1 font-mono text-[11px] text-[var(--text-muted)]">
+        <span class="paper-recess rounded-full px-3 py-1 font-mono text-[11px] text-[var(--text-muted)]">
           <span data-i18n={`status-${data.status}`}>{STATUS_LABELS[data.status]}</span> · {data.year}
         </span>
       </div>
 
       <h1
         style="--delay: 0ms"
-        class="text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-5xl"
+        class="text-4xl font-extrabold tracking-[-0.035em] text-[var(--text)] sm:text-5xl"
       >
         {data.title}
       </h1>
@@ -92,21 +94,23 @@ const ogImageSrc = (data.ogImage ?? data.coverImage).src;
 
       <p
         style="--delay: 110ms"
-        class="liquid-glass max-w-3xl rounded-2xl px-4 py-3 text-xs leading-relaxed text-[var(--text-muted)]"
+        class="paper-card max-w-3xl rounded-2xl px-4 py-3 text-xs leading-relaxed text-[var(--text-muted)]"
       >
         <strong data-i18n="project-ownership-label" class="font-semibold text-[var(--text)]">Ownership:</strong>
         {' '}{data.ownershipNote ?? OWNERSHIP_META[data.ownership].description}
       </p>
     </header>
 
-    <div class="liquid-glass mt-8 overflow-hidden rounded-3xl">
-      <Image
-        src={data.coverImage}
-        alt={data.coverAlt}
-        width={1200}
-        height={675}
-        class="aspect-video w-full object-cover"
-      />
+    <div class={`mt-8 overflow-hidden rounded-3xl border border-[var(--border)] p-3 sm:p-5 ${visualTheme.bentoBg}`}>
+      <div class="overflow-hidden rounded-2xl border border-black/10 bg-[var(--surface-solid)] shadow-lg">
+        <Image
+          src={data.coverImage}
+          alt={data.coverAlt}
+          width={1200}
+          height={675}
+          class="aspect-video w-full object-cover"
+        />
+      </div>
     </div>
 
     {
@@ -117,10 +121,10 @@ const ogImageSrc = (data.ogImage ?? data.coverImage).src;
               href={data.links[item.key]}
               target="_blank"
               rel="noopener noreferrer"
-              class={`btn-press inline-flex items-center rounded-full px-5 py-2.5 text-sm font-medium ${
+              class={`btn-press inline-flex items-center rounded-full px-5 py-2.5 text-sm font-semibold ${
                 idx === 0
-                  ? 'btn-accent font-semibold'
-                  : 'liquid-glass liquid-glass-interactive text-[var(--text)]'
+                  ? 'btn-ink'
+                  : 'btn-paper'
               }`}
             >
               <span data-i18n={item.i18n}>{item.label}</span>
@@ -149,7 +153,7 @@ const ogImageSrc = (data.ogImage ?? data.coverImage).src;
                 {sortedUpdates.map((post) => (
                   <a
                     href={withBase(`/updates/${post.id}/`)}
-                    class="liquid-glass liquid-glass-interactive flex flex-col justify-between gap-2 rounded-2xl p-4 sm:flex-row sm:items-center"
+                    class="paper-card paper-card-interactive flex flex-col justify-between gap-2 rounded-2xl p-4 sm:flex-row sm:items-center"
                   >
                     <div class="space-y-1">
                       <span
@@ -179,8 +183,8 @@ const ogImageSrc = (data.ogImage ?? data.coverImage).src;
       </div>
 
       <aside class="space-y-6">
-        <div class="liquid-glass space-y-4 rounded-3xl p-5">
-          <h2 data-i18n="project-contributors" class="text-xs font-semibold tracking-tight text-[var(--text)]">
+        <div class="paper-card space-y-4 rounded-3xl p-5">
+          <h2 data-i18n="project-contributors" class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Collective Contributors
           </h2>
           <ul class="space-y-3">
@@ -224,7 +228,7 @@ const ogImageSrc = (data.ogImage ?? data.coverImage).src;
                         ) : (
                           <span class="text-sm font-semibold text-[var(--text)]">{collab.name}</span>
                         )}
-                        <span data-i18n="project-partner" class="liquid-recess rounded-md px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                        <span data-i18n="project-partner" class="paper-recess rounded-md px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
                           Partner
                         </span>
                       </div>
@@ -240,14 +244,14 @@ const ogImageSrc = (data.ogImage ?? data.coverImage).src;
           }
         </div>
 
-        <div class="liquid-glass space-y-3 rounded-3xl p-5">
-          <h2 data-i18n="project-tech-stack" class="text-xs font-semibold tracking-tight text-[var(--text)]">
+        <div class="paper-card space-y-3 rounded-3xl p-5">
+          <h2 data-i18n="project-tech-stack" class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Tech Stack
           </h2>
           <div class="flex flex-wrap gap-1.5">
             {
               data.techStack.map((tech) => (
-                <span class="liquid-recess rounded-lg px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)]">
+                <span class="paper-recess rounded-lg px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)]">
                   {tech}
                 </span>
               ))

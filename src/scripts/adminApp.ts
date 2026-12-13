@@ -124,15 +124,23 @@ interface SiteData {
   nav: Array<{ label: string; href: string }>;
   home: {
     heroTitle: string;
+    heroTitlePrefix?: string;
+    heroTitleItalic?: string;
+    heroTitleSuffix?: string;
     heroSubtitle: string;
     primaryCtaLabel: string;
     primaryCtaHref: string;
     secondaryCtaLabel: string;
     secondaryCtaHref: string;
+    heroProjectSlugs?: string[];
+    featuredProjectSlugs?: string[];
     featuredLimit: number;
     showLatestUpdate: boolean;
     showBuilders: boolean;
     showBottomCta: boolean;
+    aboutTitle?: string;
+    aboutTitleItalic?: string;
+    aboutBody?: string;
     ctaTitle: string;
     ctaBody: string;
     ctaButtonLabel: string;
@@ -597,6 +605,40 @@ function loadLocalSeed() {
   };
 }
 
+function normalizeSite(raw: SiteData): SiteData {
+  const h = raw.home ?? ({} as SiteData['home']);
+  return {
+    ...raw,
+    home: {
+      heroTitle: h.heroTitle ?? 'Build beyond the brief',
+      heroTitlePrefix: h.heroTitlePrefix ?? 'Build',
+      heroTitleItalic: h.heroTitleItalic ?? 'beyond',
+      heroTitleSuffix: h.heroTitleSuffix ?? 'the brief',
+      heroSubtitle: h.heroSubtitle ?? '',
+      primaryCtaLabel: h.primaryCtaLabel ?? 'Explore Projects →',
+      primaryCtaHref: h.primaryCtaHref ?? '/projects/',
+      secondaryCtaLabel: h.secondaryCtaLabel ?? 'Join the Collective ↗',
+      secondaryCtaHref: h.secondaryCtaHref ?? '/contact/',
+      heroProjectSlugs: Array.isArray(h.heroProjectSlugs) ? h.heroProjectSlugs : [],
+      featuredProjectSlugs: Array.isArray(h.featuredProjectSlugs) ? h.featuredProjectSlugs : [],
+      featuredLimit: Number(h.featuredLimit ?? 4),
+      showLatestUpdate: h.showLatestUpdate ?? true,
+      showBuilders: h.showBuilders ?? true,
+      showBottomCta: h.showBottomCta ?? true,
+      aboutTitle: h.aboutTitle ?? 'More than a team.',
+      aboutTitleItalic: h.aboutTitleItalic ?? 'A collective.',
+      aboutBody: h.aboutBody ?? '',
+      ctaTitle: h.ctaTitle ?? '',
+      ctaBody: h.ctaBody ?? '',
+      ctaButtonLabel: h.ctaButtonLabel ?? 'Contact Us',
+      i18n: {
+        ru: h.i18n?.ru ?? {},
+        tr: h.i18n?.tr ?? {},
+      },
+    },
+  };
+}
+
 function enterWorkspace(
   loaded: { site: SiteData; members: MemberRecord[]; projects: ProjectRecord[]; updates: UpdateRecord[] },
   mode: 'github' | 'local'
@@ -605,7 +647,7 @@ function enterWorkspace(
   for (const item of state.pendingUploads.values()) URL.revokeObjectURL(item.objectUrl);
   state.pendingUploads.clear();
   state.deletedFiles.clear();
-  state.site = loaded.site;
+  state.site = normalizeSite(loaded.site);
   state.members = loaded.members;
   state.projects = loaded.projects;
   state.updates = loaded.updates;
@@ -1166,11 +1208,21 @@ function renderProjectEditor() {
       } else if (key === 'slug') {
         const next = slugify(inp.value);
         if (next && next !== p.slug) {
+          const prev = p.slug;
           if (p.originalSlug && !state.projects.some((x) => x !== p && x.slug === p.originalSlug)) {
             state.deletedFiles.add(`src/content/projects/${p.originalSlug}.md`);
           }
           p.slug = next;
           state.selectedProjectSlug = next;
+          if (state.site?.home) {
+            state.site.home.featuredProjectSlugs = (state.site.home.featuredProjectSlugs ?? []).map((s) =>
+              s === prev ? next : s
+            );
+            state.site.home.heroProjectSlugs = (state.site.home.heroProjectSlugs ?? []).map((s) =>
+              s === prev ? next : s
+            );
+          }
+          renderHomepageEditor();
         }
       } else {
         (p[key] as string) = inp.value;
@@ -1344,11 +1396,21 @@ function renderProjectEditor() {
   });
 
   $('delete-project-btn')!.addEventListener('click', () => {
+    const removedSlug = p.slug;
     if (p.originalSlug) state.deletedFiles.add(`src/content/projects/${p.originalSlug}.md`);
     state.projects = state.projects.filter((x) => x !== p);
+    if (state.site?.home) {
+      state.site.home.featuredProjectSlugs = (state.site.home.featuredProjectSlugs ?? []).filter(
+        (s) => s !== removedSlug
+      );
+      state.site.home.heroProjectSlugs = (state.site.home.heroProjectSlugs ?? []).filter(
+        (s) => s !== removedSlug
+      );
+    }
     state.selectedProjectSlug = state.projects[0]?.slug ?? '';
     markDirty();
     renderProjectEditor();
+    renderHomepageEditor();
   });
 }
 
@@ -1624,13 +1686,23 @@ function renderHomepageEditor() {
 
       <div class="liquid-glass space-y-4 rounded-3xl p-5 sm:p-6">
         <h2 class="text-base font-semibold text-[var(--text)]">Main Page Hero &amp; Sections (EN)</h2>
-        <div class="space-y-1">
-          <label class="${LABEL_CLS}">Hero Headline (EN)</label>
-          <textarea data-h="heroTitle" rows="2" class="${INPUT_CLS}">${esc(h.heroTitle)}</textarea>
+        <div class="grid gap-3 sm:grid-cols-3">
+          <div class="space-y-1">
+            <label class="${LABEL_CLS}">Hero Prefix</label>
+            <input data-h="heroTitlePrefix" type="text" value="${esc(h.heroTitlePrefix ?? 'Build')}" class="${INPUT_CLS}" />
+          </div>
+          <div class="space-y-1">
+            <label class="${LABEL_CLS}">Hero Italic Accent</label>
+            <input data-h="heroTitleItalic" type="text" value="${esc(h.heroTitleItalic ?? 'beyond')}" class="${INPUT_CLS}" />
+          </div>
+          <div class="space-y-1">
+            <label class="${LABEL_CLS}">Hero Suffix</label>
+            <input data-h="heroTitleSuffix" type="text" value="${esc(h.heroTitleSuffix ?? 'the brief')}" class="${INPUT_CLS}" />
+          </div>
         </div>
         <div class="space-y-1">
-          <label class="${LABEL_CLS}">Hero Subtitle (optional, EN)</label>
-          <input data-h="heroSubtitle" type="text" value="${esc(h.heroSubtitle)}" class="${INPUT_CLS}" />
+          <label class="${LABEL_CLS}">Hero Subtitle (EN)</label>
+          <textarea data-h="heroSubtitle" rows="2" class="${INPUT_CLS}">${esc(h.heroSubtitle)}</textarea>
         </div>
         <div class="grid gap-3 sm:grid-cols-2">
           <div class="space-y-1">
@@ -1653,13 +1725,30 @@ function renderHomepageEditor() {
 
         <div class="grid gap-3 border-t border-[var(--border)] pt-3 sm:grid-cols-2">
           <div class="space-y-1">
-            <label class="${LABEL_CLS}">Featured Projects Count</label>
+            <label class="${LABEL_CLS}">Featured Projects Limit</label>
             <input data-h="featuredLimit" type="number" min="1" max="12" value="${h.featuredLimit}" class="${INPUT_CLS} font-mono" />
           </div>
           <div class="flex flex-col justify-center gap-2 pt-2 text-xs text-[var(--text)]">
             <label class="flex items-center gap-2"><input type="checkbox" data-h-bool="showLatestUpdate" ${h.showLatestUpdate ? 'checked' : ''} /> Show Latest Update</label>
-            <label class="flex items-center gap-2"><input type="checkbox" data-h-bool="showBuilders" ${h.showBuilders ? 'checked' : ''} /> Show Builders Grid</label>
+            <label class="flex items-center gap-2"><input type="checkbox" data-h-bool="showBuilders" ${h.showBuilders ? 'checked' : ''} /> Show Collective / About Section</label>
             <label class="flex items-center gap-2"><input type="checkbox" data-h-bool="showBottomCta" ${h.showBottomCta ? 'checked' : ''} /> Show Bottom CTA</label>
+          </div>
+        </div>
+
+        <div class="space-y-2 border-t border-[var(--border)] pt-3">
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="space-y-1">
+              <label class="${LABEL_CLS}">About Heading (EN)</label>
+              <input data-h="aboutTitle" type="text" value="${esc(h.aboutTitle ?? 'More than a team.')}" class="${INPUT_CLS}" />
+            </div>
+            <div class="space-y-1">
+              <label class="${LABEL_CLS}">About Italic Accent (EN)</label>
+              <input data-h="aboutTitleItalic" type="text" value="${esc(h.aboutTitleItalic ?? 'A collective.')}" class="${INPUT_CLS}" />
+            </div>
+          </div>
+          <div class="space-y-1">
+            <label class="${LABEL_CLS}">About Description (EN)</label>
+            <textarea data-h="aboutBody" rows="2" class="${INPUT_CLS}">${esc(h.aboutBody ?? '')}</textarea>
           </div>
         </div>
 
@@ -1680,19 +1769,54 @@ function renderHomepageEditor() {
       </div>
 
       <div class="liquid-glass space-y-4 rounded-3xl p-5 sm:p-6 lg:col-span-2">
+        <div>
+          <h2 class="text-base font-semibold text-[var(--text)]">Main Page Projects Selection</h2>
+          <p class="mt-0.5 text-xs text-[var(--text-muted)]">
+            Choose and reorder which projects appear in the Hero Collage (up to 4 cards) and the Featured Projects Grid on the main page. Leaving a list empty falls back to Featured projects.
+          </p>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div class="liquid-recess space-y-3 rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-mono text-xs font-semibold uppercase text-[var(--accent)]">Hero Collage (Top Right, max 4)</h3>
+              <button type="button" id="h-hero-clear" class="text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]">Clear</button>
+            </div>
+            <div id="h-hero-projects-list" class="space-y-1.5"></div>
+          </div>
+          <div class="liquid-recess space-y-3 rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-mono text-xs font-semibold uppercase text-[var(--accent)]">Featured Projects Section</h3>
+              <button type="button" id="h-feat-clear" class="text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]">Clear</button>
+            </div>
+            <div id="h-feat-projects-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="liquid-glass space-y-4 rounded-3xl p-5 sm:p-6 lg:col-span-2">
         <h2 class="text-base font-semibold text-[var(--text)]">Russian &amp; Turkish Main Page Copy</h2>
         <div class="grid gap-4 md:grid-cols-2">
           ${(['ru', 'tr'] as const)
             .map(
               (lang) => `<div class="liquid-recess space-y-3 rounded-2xl p-4">
               <h3 class="font-mono text-xs font-semibold uppercase text-[var(--accent)]">${lang}</h3>
-              <div class="space-y-1">
-                <label class="${LABEL_CLS}">Hero Headline</label>
-                <textarea data-hi="${lang}:hero-tagline" rows="2" class="${INPUT_CLS} text-xs">${esc(h.i18n[lang]['hero-tagline'] ?? '')}</textarea>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="space-y-1">
+                  <label class="${LABEL_CLS}">Hero Prefix</label>
+                  <input data-hi="${lang}:hero-title-prefix" type="text" value="${esc(h.i18n[lang]['hero-title-prefix'] ?? '')}" class="${INPUT_CLS} text-xs" />
+                </div>
+                <div class="space-y-1">
+                  <label class="${LABEL_CLS}">Italic Word</label>
+                  <input data-hi="${lang}:hero-title-italic" type="text" value="${esc(h.i18n[lang]['hero-title-italic'] ?? '')}" class="${INPUT_CLS} text-xs" />
+                </div>
+                <div class="space-y-1">
+                  <label class="${LABEL_CLS}">Hero Suffix</label>
+                  <input data-hi="${lang}:hero-title-suffix" type="text" value="${esc(h.i18n[lang]['hero-title-suffix'] ?? '')}" class="${INPUT_CLS} text-xs" />
+                </div>
               </div>
               <div class="space-y-1">
-                <label class="${LABEL_CLS}">Hero Subtitle (optional)</label>
-                <input data-hi="${lang}:hero-subtitle" type="text" value="${esc(h.i18n[lang]['hero-subtitle'] ?? '')}" class="${INPUT_CLS} text-xs" />
+                <label class="${LABEL_CLS}">Hero Subtitle</label>
+                <textarea data-hi="${lang}:hero-subtitle" rows="2" class="${INPUT_CLS} text-xs">${esc(h.i18n[lang]['hero-subtitle'] ?? '')}</textarea>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div class="space-y-1">
@@ -1703,6 +1827,20 @@ function renderHomepageEditor() {
                   <label class="${LABEL_CLS}">Secondary CTA</label>
                   <input data-hi="${lang}:hero-cta-contact" type="text" value="${esc(h.i18n[lang]['hero-cta-contact'] ?? '')}" class="${INPUT_CLS} text-xs" />
                 </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="space-y-1">
+                  <label class="${LABEL_CLS}">About Heading</label>
+                  <input data-hi="${lang}:about-title" type="text" value="${esc(h.i18n[lang]['about-title'] ?? '')}" class="${INPUT_CLS} text-xs" />
+                </div>
+                <div class="space-y-1">
+                  <label class="${LABEL_CLS}">About Italic</label>
+                  <input data-hi="${lang}:about-italic" type="text" value="${esc(h.i18n[lang]['about-italic'] ?? '')}" class="${INPUT_CLS} text-xs" />
+                </div>
+              </div>
+              <div class="space-y-1">
+                <label class="${LABEL_CLS}">About Body</label>
+                <textarea data-hi="${lang}:about-body" rows="2" class="${INPUT_CLS} text-xs">${esc(h.i18n[lang]['about-body'] ?? '')}</textarea>
               </div>
               <div class="space-y-1">
                 <label class="${LABEL_CLS}">Bottom CTA Title</label>
@@ -1720,6 +1858,100 @@ function renderHomepageEditor() {
     </div>
   `;
 
+  const renderSlugPicker = (
+    containerId: string,
+    key: 'heroProjectSlugs' | 'featuredProjectSlugs',
+    maxCount?: number
+  ) => {
+    const el = $(containerId);
+    if (!el) return;
+    const validSlugs = new Set(state.projects.map((p) => p.slug));
+    h[key] = (h[key] ?? []).filter((slug) => validSlugs.has(slug));
+    const selected = h[key]!;
+    const bySlug = new Map(state.projects.map((p) => [p.slug, p]));
+
+    el.innerHTML = '';
+
+    // Selected items first (ordered), then unselected items
+    const orderedSlugs = [
+      ...selected,
+      ...state.projects.map((p) => p.slug).filter((slug) => !selected.includes(slug)),
+    ];
+
+    orderedSlugs.forEach((slug) => {
+      const proj = bySlug.get(slug);
+      if (!proj) return;
+      const selIdx = selected.indexOf(slug);
+      const isSelected = selIdx !== -1;
+
+      const row = document.createElement('div');
+      row.className =
+        'flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-solid)]/60 px-3 py-2 text-xs';
+      row.innerHTML = `
+        <label class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5">
+          <input type="checkbox" ${isSelected ? 'checked' : ''} />
+          <span class="truncate font-medium text-[var(--text)]">${esc(proj.title)}</span>
+          <span class="shrink-0 font-mono text-[10px] text-[var(--text-muted)]">${esc(proj.category)}</span>
+        </label>
+        <div class="flex shrink-0 items-center gap-1">
+          ${
+            isSelected
+              ? `<span class="mr-1 font-mono text-[10px] text-[var(--accent)]">#${selIdx + 1}</span>
+                 <button type="button" data-move="-1" ${selIdx === 0 ? 'disabled' : ''} class="liquid-recess rounded-md px-1.5 py-0.5 text-[11px] text-[var(--text)] disabled:opacity-35" aria-label="Move up">↑</button>
+                 <button type="button" data-move="1" ${selIdx === selected.length - 1 ? 'disabled' : ''} class="liquid-recess rounded-md px-1.5 py-0.5 text-[11px] text-[var(--text)] disabled:opacity-35" aria-label="Move down">↓</button>`
+              : ''
+          }
+        </div>
+      `;
+
+      row.querySelector<HTMLInputElement>('input')!.addEventListener('change', (e) => {
+        const checked = (e.target as HTMLInputElement).checked;
+        if (checked) {
+          if (maxCount && h[key]!.length >= maxCount) {
+            (e.target as HTMLInputElement).checked = false;
+            setBanner(`Hero Collage supports at most ${maxCount} projects. Uncheck one first.`, 'error');
+            return;
+          }
+          h[key] = [...h[key]!, slug];
+        } else {
+          h[key] = h[key]!.filter((s) => s !== slug);
+        }
+        markDirty();
+        renderSlugPicker(containerId, key, maxCount);
+      });
+
+      row.querySelectorAll<HTMLButtonElement>('[data-move]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const dir = Number(btn.dataset.move);
+          const nextIdx = selIdx + dir;
+          if (nextIdx < 0 || nextIdx >= h[key]!.length) return;
+          const copy = [...h[key]!];
+          [copy[selIdx], copy[nextIdx]] = [copy[nextIdx], copy[selIdx]];
+          h[key] = copy;
+          markDirty();
+          renderSlugPicker(containerId, key, maxCount);
+        });
+      });
+
+      el.appendChild(row);
+    });
+  };
+
+  renderSlugPicker('h-hero-projects-list', 'heroProjectSlugs', 4);
+  renderSlugPicker('h-feat-projects-list', 'featuredProjectSlugs');
+
+  $('h-hero-clear')?.addEventListener('click', () => {
+    h.heroProjectSlugs = [];
+    markDirty();
+    renderSlugPicker('h-hero-projects-list', 'heroProjectSlugs', 4);
+  });
+
+  $('h-feat-clear')?.addEventListener('click', () => {
+    h.featuredProjectSlugs = [];
+    markDirty();
+    renderSlugPicker('h-feat-projects-list', 'featuredProjectSlugs');
+  });
+
   root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-s]').forEach((inp) => {
     inp.addEventListener('input', () => {
       const k = inp.dataset.s as 'name' | 'shortName' | 'tagline' | 'independenceNote' | 'githubOrg';
@@ -1735,6 +1967,9 @@ function renderHomepageEditor() {
         h.featuredLimit = Math.max(1, parseInt(inp.value, 10) || 4);
       } else {
         (h[k] as string) = inp.value;
+        if (k === 'heroTitlePrefix' || k === 'heroTitleItalic' || k === 'heroTitleSuffix') {
+          h.heroTitle = [h.heroTitlePrefix, h.heroTitleItalic, h.heroTitleSuffix].filter(Boolean).join(' ');
+        }
       }
       markDirty();
     });
@@ -2037,6 +2272,9 @@ async function pushToGitHub() {
 
 function switchTab(tab: 'members' | 'projects' | 'news' | 'homepage') {
   state.activeTab = tab;
+  if (tab === 'homepage') {
+    renderHomepageEditor();
+  }
   document.querySelectorAll<HTMLButtonElement>('[data-admin-tab]').forEach((btn) => {
     const active = btn.dataset.adminTab === tab;
     btn.setAttribute('aria-selected', String(active));

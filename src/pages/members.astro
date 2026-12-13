@@ -1,6 +1,11 @@
 ---
+import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import craftGamedev from '../assets/collective/craft-gamedev.jpg';
+import craft3d from '../assets/collective/craft-3d.jpg';
+import craftLanguage from '../assets/collective/craft-language.jpg';
+import craftWeb from '../assets/collective/craft-web.jpg';
 import { getProjectsForMember } from '../lib/projects';
 import { withBase } from '../lib/url';
 
@@ -10,6 +15,41 @@ const [allMembers, allProjects] = await Promise.all([
 ]);
 
 const sortedMembers = [...allMembers].sort((a, b) => a.data.order - b.data.order);
+
+const craftCards = [
+  {
+    image: craftGamedev,
+    alt: 'Game developer illustration with headphones',
+    label: 'Game Dev',
+    i18n: 'craft-gamedev',
+    dot: 'bg-emerald-500',
+    tilt: '-2.5deg',
+  },
+  {
+    image: craft3d,
+    alt: 'Stylized 3D studio character illustration',
+    label: '3D & Tools',
+    i18n: 'craft-3d',
+    dot: 'bg-violet-500',
+    tilt: '2.2deg',
+  },
+  {
+    image: craftLanguage,
+    alt: 'Botanical risograph illustration',
+    label: 'Language Tech',
+    i18n: 'craft-lang',
+    dot: 'bg-amber-500',
+    tilt: '-1.8deg',
+  },
+  {
+    image: craftWeb,
+    alt: 'Twilight cityscape skyline illustration',
+    label: 'Web Dev',
+    i18n: 'craft-web',
+    dot: 'bg-sky-500',
+    tilt: '2.5deg',
+  },
+];
 ---
 
 <BaseLayout
@@ -18,17 +58,21 @@ const sortedMembers = [...allMembers].sort((a, b) => a.data.order - b.data.order
 >
   <section class="mx-auto max-w-6xl px-4 pt-10 pb-8 sm:px-6">
     <div class="hero-stagger max-w-3xl space-y-3">
-      <p data-i18n="members-eyebrow" style="--delay: 0ms" class="text-xs font-semibold tracking-tight text-[var(--accent)]">
+      <p data-i18n="members-eyebrow" style="--delay: 0ms" class="font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase">
         Roster
       </p>
-      <h1
-        style="--delay: 0ms"
-        data-i18n="members-title"
-        class="text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-5xl"
-      >
-        Meet the Builders
-      </h1>
-      <p data-i18n="members-subtitle" style="--delay: 75ms" class="text-sm leading-relaxed text-[var(--text-muted)]">
+      <div style="--delay: 0ms" class="flex flex-wrap items-baseline gap-3">
+        <h1
+          class="text-4xl font-extrabold tracking-[-0.035em] text-[var(--text)] sm:text-5xl"
+        >
+          <span data-i18n="members-title-prefix">Meet the</span>{' '}
+          <span data-i18n="members-title-accent" class="font-editorial font-normal text-[var(--accent)]">Builders</span>
+        </h1>
+        <span class="font-mono text-xs font-medium text-[var(--text-muted)]">
+          [ {String(sortedMembers.length).padStart(2, '0')} ]
+        </span>
+      </div>
+      <p data-i18n="members-subtitle" style="--delay: 75ms" class="max-w-2xl text-sm leading-relaxed text-[var(--text-muted)]">
         Independent developers, game makers, and builders. Open any profile for full bio,
         background, and projects.
       </p>
@@ -52,15 +96,15 @@ const sortedMembers = [...allMembers].sort((a, b) => a.data.order - b.data.order
             <a
               id={id}
               href={withBase(`/members/${id}/`)}
-              class="liquid-glass liquid-glass-interactive scroll-mt-24 flex flex-col justify-between gap-5 rounded-3xl p-6"
+              class="paper-card paper-card-interactive scroll-mt-24 flex flex-col justify-between gap-5 rounded-3xl p-6"
             >
               <div class="space-y-3.5">
                 <div class="flex items-center gap-3.5">
-                  <div class="liquid-recess flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-mono text-sm font-bold text-[var(--accent)]">
+                  <div class="paper-recess flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-mono text-sm font-bold text-[var(--accent)]">
                     {initials}
                   </div>
                   <div class="min-w-0">
-                    <h2 class="truncate text-lg font-semibold tracking-tight text-[var(--text)]">
+                    <h2 class="truncate text-lg font-extrabold tracking-tight text-[var(--text)]">
                       {data.name}
                     </h2>
                     <p
@@ -84,7 +128,7 @@ const sortedMembers = [...allMembers].sort((a, b) => a.data.order - b.data.order
                 <span class="font-mono tabular-nums text-[var(--text-muted)]">
                   {projectCount} {projectCount === 1 ? 'project' : 'projects'}
                 </span>
-                <span data-i18n="member-view-profile" class="font-mono font-medium text-[var(--accent)]">
+                <span data-i18n="member-view-profile" class="font-mono font-semibold text-[var(--accent)]">
                   View profile →
                 </span>
               </div>
@@ -92,6 +136,56 @@ const sortedMembers = [...allMembers].sort((a, b) => a.data.order - b.data.order
           );
         })
       }
+    </div>
+  </section>
+
+  <!-- Collective Crafts & Join Strip -->
+  <section data-reveal class="mx-auto max-w-6xl border-t border-[var(--border)] px-4 py-12 sm:px-6">
+    <div class="grid items-center gap-8 lg:grid-cols-[0.8fr_1.2fr]">
+      <div class="space-y-3">
+        <p class="font-hand text-xl text-[var(--text-muted)]">different skills, shared goals</p>
+        <h2 class="text-2xl font-extrabold tracking-[-0.03em] text-[var(--text)] sm:text-3xl">
+          Open to fellow{' '}
+          <span class="font-editorial font-normal text-[var(--accent)]">independent makers.</span>
+        </h2>
+        <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+          Whether you ship Godot games, mobile apps, open web tools, or creative 3D &amp; audio work — say hello on our contact page.
+        </p>
+        <div class="pt-2">
+          <a
+            href={withBase('/contact/')}
+            data-i18n="cta-join-dashed"
+            class="btn-press btn-dashed inline-flex -rotate-1 items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold"
+          >
+            Join the Collective →
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {
+          craftCards.map((card, i) => (
+            <div
+              style={`--tilt: ${card.tilt};`}
+              class={`sticker-card relative overflow-hidden rounded-2xl border border-black/10 bg-[var(--surface-solid)] ${
+                i % 2 === 1 ? 'sm:translate-y-2' : ''
+              }`}
+            >
+              <Image
+                src={card.image}
+                alt={card.alt}
+                width={320}
+                height={426}
+                class="aspect-[3/4] w-full object-cover"
+              />
+              <span class="absolute right-2 bottom-2 left-2 inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-[#121212] shadow-xs">
+                <span class={`h-1.5 w-1.5 shrink-0 rounded-full ${card.dot}`} aria-hidden="true"></span>
+                <span data-i18n={card.i18n} class="truncate">{card.label}</span>
+              </span>
+            </div>
+          ))
+        }
+      </div>
     </div>
   </section>
 </BaseLayout>

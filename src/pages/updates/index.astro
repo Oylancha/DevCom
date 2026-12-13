@@ -33,16 +33,20 @@ const typeOptions = [
   <section class="mx-auto max-w-6xl px-4 pt-10 pb-8 sm:px-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="hero-stagger max-w-2xl space-y-3">
-        <p data-i18n="updates-eyebrow" style="--delay: 0ms" class="text-xs font-semibold tracking-tight text-[var(--accent)]">
+        <p data-i18n="updates-eyebrow" style="--delay: 0ms" class="font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase">
           Devlog Archive
         </p>
-        <h1
-          style="--delay: 0ms"
-          data-i18n="updates-title"
-          class="text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-5xl"
-        >
-          Updates &amp; Devlogs
-        </h1>
+        <div style="--delay: 0ms" class="flex flex-wrap items-baseline gap-3">
+          <h1
+            class="text-4xl font-extrabold tracking-[-0.035em] text-[var(--text)] sm:text-5xl"
+          >
+            <span data-i18n="updates-title-prefix">Updates &amp;</span>{' '}
+            <span data-i18n="updates-title-accent" class="font-editorial font-normal text-[var(--accent)]">Devlogs</span>
+          </h1>
+          <span class="font-mono text-xs font-medium text-[var(--text-muted)]">
+            [ {String(sortedUpdates.length).padStart(2, '0')} ]
+          </span>
+        </div>
         <p data-i18n="updates-subtitle" style="--delay: 75ms" class="text-sm leading-relaxed text-[var(--text-muted)]">
           Short build logs, postmortems, and launch notes published on permanent shareable URLs.
         </p>
@@ -50,7 +54,7 @@ const typeOptions = [
 
       <a
         href={withBase('/rss.xml')}
-        class="btn-press liquid-glass liquid-glass-interactive inline-flex items-center rounded-full px-4 py-2 font-mono text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text)]"
+        class="btn-press btn-paper inline-flex items-center rounded-full px-4 py-2 font-mono text-xs font-medium"
       >
         <span data-i18n="footer-rss">RSS Feed</span>
         <span class="ml-1">↗</span>
@@ -62,14 +66,14 @@ const typeOptions = [
         <div class="mt-8">
           <div
             data-update-track
-            class="liquid-recess relative inline-flex flex-wrap items-center gap-1 rounded-2xl p-1"
+            class="paper-recess relative inline-flex flex-wrap items-center gap-1 rounded-2xl p-1"
             role="group"
             aria-label="Filter updates by type"
           >
             <span
               data-update-indicator
               aria-hidden="true"
-              class="liquid-pill pointer-events-none absolute top-1 left-0 rounded-xl opacity-0"
+              class="paper-pill pointer-events-none absolute top-1 left-0 rounded-xl shadow-xs opacity-0"
             ></span>
             {
               typeOptions.map((opt) => (
@@ -78,7 +82,7 @@ const typeOptions = [
                   data-update-filter={opt.value}
                   data-i18n={opt.i18n}
                   aria-pressed={opt.value === 'all' ? 'true' : 'false'}
-                  class={`btn-press relative z-10 rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors duration-150 ${
+                  class={`btn-press relative z-10 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 ${
                     opt.value === 'all'
                       ? 'text-[var(--text)]'
                       : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -108,7 +112,7 @@ const typeOptions = [
     <p
       id="updates-empty"
       data-i18n={sortedUpdates.length === 0 ? 'updates-none' : 'updates-empty'}
-      class={`liquid-glass rounded-3xl p-8 text-center text-sm text-[var(--text-muted)] ${
+      class={`paper-card rounded-3xl p-8 text-center text-sm text-[var(--text-muted)] ${
         sortedUpdates.length > 0 ? 'mt-5 hidden' : ''
       }`}
     >

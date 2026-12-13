@@ -71,7 +71,7 @@ const ogImageSrc = (data.ogImage ?? data.coverImage)?.src ?? '/og-default.png';
       <div style="--delay: 0ms" class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
         <span
           data-i18n={`type-${data.type}`}
-          class="liquid-recess rounded-full px-2.5 py-0.5 text-[11px] font-medium text-[var(--text)]"
+          class="paper-recess rounded-full px-2.5 py-0.5 text-[11px] font-medium text-[var(--text)]"
         >
           {UPDATE_TYPE_LABELS[data.type]}
         </span>
@@ -84,7 +84,7 @@ const ogImageSrc = (data.ogImage ?? data.coverImage)?.src ?? '/og-default.png';
 
       <h1
         style="--delay: 0ms"
-        class="text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-4xl sm:leading-tight"
+        class="text-3xl font-extrabold tracking-[-0.035em] text-[var(--text)] sm:text-5xl sm:leading-[1.08]"
       >
         {data.title}
       </h1>
@@ -117,7 +117,7 @@ const ogImageSrc = (data.ogImage ?? data.coverImage)?.src ?? '/og-default.png';
       relatedProject && (
         <a
           href={withBase(`/projects/${relatedProject.id}/`)}
-          class="liquid-glass liquid-glass-interactive mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"
+          class="paper-card paper-card-interactive mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"
         >
           <div>
             <span data-i18n="updates-related-project" class="text-[11px] font-medium text-[var(--text-muted)]">
@@ -135,13 +135,13 @@ const ogImageSrc = (data.ogImage ?? data.coverImage)?.src ?? '/og-default.png';
 
     {
       data.coverImage && (
-        <div class="liquid-glass mt-8 overflow-hidden rounded-3xl">
+        <div class="paper-card mt-8 overflow-hidden rounded-3xl p-2">
           <Image
             src={data.coverImage}
             alt={data.coverAlt ?? data.title}
             width={1200}
             height={675}
-            class="aspect-video w-full object-cover"
+            class="aspect-video w-full rounded-2xl object-cover"
           />
         </div>
       )
@@ -155,7 +155,7 @@ const ogImageSrc = (data.ogImage ?? data.coverImage)?.src ?? '/og-default.png';
       data.tags.length > 0 && (
         <div class="mt-8 flex flex-wrap gap-1.5 border-t border-[var(--border)] pt-6">
           {data.tags.map((tag) => (
-            <span class="liquid-recess rounded-lg px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)]">
+            <span class="paper-recess rounded-lg px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)]">
               #{tag}
             </span>
           ))}
@@ -177,7 +177,7 @@ const ogImageSrc = (data.ogImage ?? data.coverImage)?.src ?? '/og-default.png';
             {newerPost && (
               <a
                 href={withBase(`/updates/${newerPost.id}/`)}
-                class="liquid-glass liquid-glass-interactive block rounded-2xl p-4"
+                class="paper-card paper-card-interactive block rounded-2xl p-4"
               >
                 <span data-i18n="updates-newer" class="font-mono text-[11px] text-[var(--text-muted)]">
                   ← Newer
@@ -190,7 +190,7 @@ const ogImageSrc = (data.ogImage ?? data.coverImage)?.src ?? '/og-default.png';
             {olderPost && (
               <a
                 href={withBase(`/updates/${olderPost.id}/`)}
-                class="liquid-glass liquid-glass-interactive block rounded-2xl p-4 sm:text-right"
+                class="paper-card paper-card-interactive block rounded-2xl p-4 sm:text-right"
               >
                 <span data-i18n="updates-older" class="font-mono text-[11px] text-[var(--text-muted)]">
                   Older →

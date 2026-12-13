@@ -12,6 +12,7 @@ interface Props {
   ogType?: 'website' | 'article';
   publishedAt?: Date;
   noindex?: boolean;
+  adminSurface?: boolean;
 }
 
 const {
@@ -21,20 +22,22 @@ const {
   ogType = 'website',
   publishedAt,
   noindex = false,
+  adminSurface = false,
 } = Astro.props;
 
 const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — Independent Developer & Game Collective`;
-const siteOrigin = Astro.site ?? new URL('https://gaithameer004-dotcom.github.io');
+const siteOrigin = Astro.site ?? new URL('https://oylancha.github.io');
 const canonicalUrl = toAbsoluteUrl(Astro.url.pathname, siteOrigin);
 const ogImageUrl = toAbsoluteUrl(ogImage, siteOrigin);
+const initialThemeColor = adminSurface ? '#07090e' : '#f6f5f1';
 ---
 
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" data-surface={adminSurface ? 'liquid' : 'paper'} class={adminSurface ? 'dark' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#07090e" />
+    <meta name="theme-color" content={initialThemeColor} />
     <meta name="color-scheme" content="light dark" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
@@ -48,6 +51,17 @@ const ogImageUrl = toAbsoluteUrl(ogImage, siteOrigin);
       title={`${SITE.name} Updates`}
       href={withBase('/rss.xml')}
     />
+
+    {!adminSurface && (
+      <>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        />
+      </>
+    )}
 
     <!-- Open Graph -->
     <meta property="og:site_name" content={SITE.name} />
@@ -70,28 +84,35 @@ const ogImageUrl = toAbsoluteUrl(ogImage, siteOrigin);
       (() => {
         const root = document.documentElement;
         root.classList.add('has-js');
+        const isLiquid = root.dataset.surface === 'liquid';
+        const storageKey = isLiquid ? 'devcom-theme' : 'devcom-theme-v2';
         const updateThemeMeta = (isDark) => {
           const meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', isDark ? '#07090e' : '#f3f5f9');
+          if (!meta) return;
+          if (isLiquid) {
+            meta.setAttribute('content', isDark ? '#07090e' : '#f3f5f9');
+          } else {
+            meta.setAttribute('content', isDark ? '#111215' : '#f6f5f1');
+          }
         };
         try {
-          const saved = localStorage.getItem('devcom-theme');
-          const isLight = saved === 'light';
-          root.classList.toggle('dark', !isLight);
-          updateThemeMeta(!isLight);
+          const saved = localStorage.getItem(storageKey);
+          const isDark = isLiquid ? saved !== 'light' : saved === 'dark';
+          root.classList.toggle('dark', isDark);
+          updateThemeMeta(isDark);
           const savedLang = localStorage.getItem('devcom-lang');
           if (savedLang === 'ru' || savedLang === 'tr' || savedLang === 'en') {
             root.lang = savedLang;
           }
         } catch {
-          root.classList.add('dark');
-          updateThemeMeta(true);
+          root.classList.toggle('dark', isLiquid);
+          updateThemeMeta(isLiquid);
         }
       })();
     </script>
   </head>
   <body>
-    <div class="ambient-canvas" aria-hidden="true"></div>
+    <div class={adminSurface ? 'ambient-canvas' : 'paper-grid'} aria-hidden="true"></div>
 
     <a
       href="#main-content"
@@ -101,13 +122,13 @@ const ogImageUrl = toAbsoluteUrl(ogImage, siteOrigin);
       Skip to content
     </a>
 
-    <Header currentPath={Astro.url.pathname} />
+    <Header currentPath={Astro.url.pathname} adminSurface={adminSurface} />
 
     <main id="main-content" class="flex-1">
       <slot />
     </main>
 
-    <Footer />
+    <Footer adminSurface={adminSurface} />
 
     <script>
       import { TRANSLATIONS, type Lang } from '../i18n/translations';
@@ -125,6 +146,7 @@ const ogImageUrl = toAbsoluteUrl(ogImage, siteOrigin);
 
       function applyLanguage(lang: Lang) {
         document.documentElement.lang = lang;
+        const isLiquid = document.documentElement.dataset.surface === 'liquid';
 
         document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
           const key = el.dataset.i18n;
@@ -147,10 +169,18 @@ const ogImageUrl = toAbsoluteUrl(ogImage, siteOrigin);
         document.querySelectorAll<HTMLButtonElement>('[data-lang-btn]').forEach((btn) => {
           const active = btn.dataset.langBtn === lang;
           btn.setAttribute('aria-pressed', String(active));
-          btn.classList.toggle('bg-[var(--surface-elevated)]', active);
-          btn.classList.toggle('text-[var(--text)]', active);
-          btn.classList.toggle('shadow-xs', active);
-          btn.classList.toggle('text-[var(--text-muted)]', !active);
+          btn.dataset.active = String(active);
+          if (isLiquid) {
+            btn.classList.toggle('bg-[var(--surface-elevated)]', active);
+            btn.classList.toggle('text-[var(--text)]', active);
+            btn.classList.toggle('shadow-xs', active);
+            btn.classList.toggle('text-[var(--text-muted)]', !active);
+          } else {
+            btn.classList.toggle('text-[var(--text)]', active);
+            btn.classList.toggle('font-bold', active);
+            btn.classList.toggle('text-[var(--text-muted)]', !active);
+            btn.classList.toggle('font-medium', !active);
+          }
         });
 
         try {

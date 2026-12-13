@@ -1,8 +1,12 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import OwnershipBadge from '../common/OwnershipBadge.astro';
-import { CATEGORY_LABELS } from '../../lib/projects';
+import {
+  CATEGORY_LABELS,
+  getProjectVisualTheme,
+  OWNERSHIP_META,
+  STATUS_LABELS,
+} from '../../lib/projects';
 import { withBase } from '../../lib/url';
 
 interface Props {
@@ -12,12 +16,11 @@ interface Props {
 
 const { project, memberNames } = Astro.props;
 const { data, id } = project;
+const theme = getProjectVisualTheme(id, data.category);
 const visibleTech = data.techStack.slice(0, 3);
-const extraTechCount = Math.max(0, data.techStack.length - visibleTech.length);
-
 const contributors = [
   ...data.members.map((m) => memberNames.get(m.member.id) ?? m.member.id),
-  ...data.externalCollaborators.map((c) => `${c.name} (External)`),
+  ...data.externalCollaborators.map((c) => `${c.name}`),
 ];
 ---
 
@@ -25,75 +28,139 @@ const contributors = [
   data-project-card
   data-category={data.category}
   data-ownership={data.ownership}
-  class="liquid-glass liquid-glass-interactive group flex flex-col overflow-hidden rounded-3xl"
+  class={`bento-card group relative overflow-hidden rounded-3xl ${theme.bentoBg}`}
 >
   <a
     href={withBase(`/projects/${id}/`)}
-    class="block overflow-hidden border-b border-[var(--border)] bg-[var(--surface-solid)]/30"
+    class="grid min-h-[268px] grid-cols-1 sm:grid-cols-[1.08fr_0.92fr]"
+    aria-label={`${data.title} — ${data.tagline}`}
   >
-    <Image
-      src={data.coverImage}
-      alt={data.coverAlt}
-      width={800}
-      height={450}
-      class="media-zoom aspect-video w-full object-cover"
-    />
-  </a>
+    <div class="relative z-10 flex flex-col justify-between gap-4 p-6 sm:p-7">
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            data-i18n={`status-${data.status}`}
+            class={`inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider uppercase ${theme.statusPill}`}
+          >
+            {STATUS_LABELS[data.status]}
+          </span>
+          <span
+            data-i18n={`own-${data.ownership}`}
+            class={`font-mono text-[10px] uppercase tracking-wider ${
+              theme.isDarkBento ? 'text-white/60' : 'text-black/55 dark:text-white/60'
+            }`}
+          >
+            {OWNERSHIP_META[data.ownership].shortLabel}
+          </span>
+        </div>
 
-  <div class="flex flex-1 flex-col gap-3 p-5 sm:p-6">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <OwnershipBadge ownership={data.ownership} compact />
-      <span class="font-mono text-xs tabular-nums text-[var(--text-muted)]">
-        <span data-i18n={`cat-${data.category}`}>{CATEGORY_LABELS[data.category]}</span> · {data.year}
-      </span>
-    </div>
-
-    <div class="space-y-1.5">
-      <h3 class="text-lg font-semibold tracking-tight text-[var(--text)]">
-        <a
-          href={withBase(`/projects/${id}/`)}
-          class="transition-colors duration-150 hover:text-[var(--accent)]"
+        <h3
+          class={`text-2xl font-extrabold tracking-[-0.03em] sm:text-[1.75rem] sm:leading-tight ${
+            theme.isDarkBento ? 'text-white' : 'text-[#121212] dark:text-[#F5F4EF]'
+          }`}
         >
           {data.title}
-        </a>
-      </h3>
-      <p
-        data-i18n={`project.${id}.tagline`}
-        class="line-clamp-2 text-sm leading-relaxed text-[var(--text-muted)]"
-      >
-        {data.tagline}
-      </p>
-    </div>
+        </h3>
 
-    <div class="mt-auto space-y-3 pt-2">
-      <div class="flex flex-wrap gap-1.5">
+        <p
+          data-i18n={`project.${id}.tagline`}
+          class={`line-clamp-3 text-xs leading-relaxed sm:text-sm ${
+            theme.isDarkBento
+              ? 'text-white/75'
+              : 'text-[#32322D] dark:text-[#DCDAD2]'
+          }`}
+        >
+          {data.tagline}
+        </p>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span
+            data-i18n={`cat-${data.category}`}
+            class={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${theme.tagPill}`}
+          >
+            {CATEGORY_LABELS[data.category]}
+          </span>
+          {
+            visibleTech.map((tech) => (
+              <span class={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${theme.tagPill}`}>
+                {tech}
+              </span>
+            ))
+          }
+        </div>
         {
-          visibleTech.map((tech) => (
-            <span class="liquid-recess rounded-lg px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
-              {tech}
-            </span>
-          ))
-        }
-        {
-          extraTechCount > 0 && (
-            <span class="rounded-lg border border-[var(--border)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-              +{extraTechCount}
-            </span>
+          contributors.length > 0 && (
+            <p
+              class={`truncate font-mono text-[10px] ${
+                theme.isDarkBento ? 'text-white/55' : 'text-black/55 dark:text-white/55'
+              }`}
+            >
+              {contributors.join(', ')} · {data.year}
+            </p>
           )
         }
       </div>
-
-      <div class="flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
-        <span class="truncate">{contributors.join(', ')}</span>
-        <a
-          href={withBase(`/projects/${id}/`)}
-          data-i18n="card-details"
-          class="btn-press ml-3 shrink-0 font-mono text-xs font-medium text-[var(--accent)] hover:underline"
-          aria-label={`View ${data.title} details`}
-        >
-          Details →
-        </a>
-      </div>
     </div>
-  </div>
+
+    <div class="relative flex min-h-[190px] items-center justify-center overflow-hidden px-5 pt-2 pb-6 sm:min-h-full sm:py-6 sm:pr-5 sm:pl-1">
+      {
+        theme.deviceKind === 'scene' ? (
+          <div class="bento-device relative w-full overflow-hidden rounded-2xl border border-white/15 bg-black/40 shadow-xl" style="--device-tilt: -2deg;">
+            <Image
+              src={data.coverImage}
+              alt={data.coverAlt}
+              width={720}
+              height={420}
+              class="aspect-[16/10] w-full object-cover"
+            />
+          </div>
+        ) : theme.deviceKind === 'phone' ? (
+          <div
+            class="bento-device relative w-[184px] overflow-hidden rounded-[1.55rem] border-[5px] border-[#16161A] bg-white shadow-2xl"
+            style="--device-tilt: 4deg;"
+          >
+            <div class="mx-auto my-1.5 h-1.5 w-10 rounded-full bg-[#16161A]/15" aria-hidden="true"></div>
+            <Image
+              src={data.coverImage}
+              alt={data.coverAlt}
+              width={520}
+              height={320}
+              class="aspect-[4/3] w-full object-cover"
+            />
+            <div class="border-t border-black/10 bg-[#FAF9F5] px-3 py-2">
+              <p class="truncate font-mono text-[10px] font-bold text-[#121212]">{data.title}</p>
+              <p class="text-[9px] text-[#5D5C56]">{data.year} · Offline-first</p>
+            </div>
+          </div>
+        ) : (
+          <div
+            class="bento-device relative w-full translate-x-2 overflow-hidden rounded-2xl border-[5px] border-[#18181B] bg-[#18181B] shadow-2xl sm:translate-x-4"
+            style="--device-tilt: -4deg;"
+          >
+            <div class="flex items-center gap-1 px-2.5 py-1.5" aria-hidden="true">
+              <span class="h-1.5 w-1.5 rounded-full bg-white/30"></span>
+              <span class="h-1.5 w-1.5 rounded-full bg-white/30"></span>
+              <span class="h-1.5 w-1.5 rounded-full bg-white/30"></span>
+            </div>
+            <Image
+              src={data.coverImage}
+              alt={data.coverAlt}
+              width={720}
+              height={420}
+              class="aspect-[16/10] w-full rounded-b-xl object-cover"
+            />
+          </div>
+        )
+      }
+
+      <span
+        class={`btn-press absolute right-4 bottom-4 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/10 text-sm font-bold shadow-md transition-transform duration-200 group-hover:translate-x-0.5 ${theme.arrowBtn}`}
+        aria-hidden="true"
+      >
+        →
+      </span>
+    </div>
+  </a>
 </article>

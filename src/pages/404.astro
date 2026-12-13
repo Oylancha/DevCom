@@ -9,15 +9,15 @@ import { withBase } from '../lib/url';
   noindex
 >
   <section class="mx-auto flex max-w-2xl flex-col items-start gap-4 px-4 py-24 sm:px-6">
-    <div class="liquid-glass w-full space-y-4 rounded-3xl p-8">
-      <span class="font-mono text-xs font-medium text-[var(--accent)]">
+    <div class="paper-card w-full space-y-4 rounded-3xl p-8">
+      <span class="font-mono text-xs font-semibold text-[var(--accent)]">
         404 · Not Found
       </span>
       <h1
-        data-i18n="notfound-title"
-        class="text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-4xl"
+        class="text-3xl font-extrabold tracking-[-0.03em] text-[var(--text)] sm:text-4xl"
       >
-        This route does not exist.
+        <span data-i18n="notfound-title-prefix">This route</span>{' '}
+        <span data-i18n="notfound-title-accent" class="font-editorial font-normal text-[var(--accent)]">does not exist.</span>
       </h1>
       <p data-i18n="notfound-body" class="text-sm leading-relaxed text-[var(--text-muted)]">
         The link may have moved or been mistyped. Jump back to our main sections below.
@@ -26,21 +26,21 @@ import { withBase } from '../lib/url';
         <a
           href={withBase('/')}
           data-i18n="notfound-home"
-          class="btn-press btn-accent rounded-full px-5 py-2 text-sm font-semibold"
+          class="btn-press btn-ink rounded-full px-5 py-2 text-sm font-semibold"
         >
           Back Home
         </a>
         <a
           href={withBase('/projects/')}
           data-i18n="notfound-projects"
-          class="btn-press liquid-recess rounded-full px-5 py-2 text-sm font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+          class="btn-press btn-paper rounded-full px-5 py-2 text-sm font-medium"
         >
           Browse Projects
         </a>
         <a
           href={withBase('/updates/')}
           data-i18n="notfound-updates"
-          class="btn-press liquid-recess rounded-full px-5 py-2 text-sm font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+          class="btn-press btn-paper rounded-full px-5 py-2 text-sm font-medium"
         >
           Read Updates
         </a>

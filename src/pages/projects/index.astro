@@ -32,37 +32,41 @@ const ownershipOptions = [
   description="Browse apps, indie games, and web/AI platforms built by DevCom builders and collaborators."
 >
   <section class="mx-auto max-w-6xl px-4 pt-10 pb-8 sm:px-6">
-    <div class="hero-stagger max-w-2xl space-y-3">
-      <p data-i18n="projects-eyebrow" style="--delay: 0ms" class="text-xs font-semibold tracking-tight text-[var(--accent)]">
+    <div class="hero-stagger max-w-3xl space-y-3">
+      <p data-i18n="projects-eyebrow" style="--delay: 0ms" class="font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase">
         Portfolio Archive
       </p>
-      <h1
-        style="--delay: 0ms"
-        data-i18n="projects-title"
-        class="text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-5xl"
-      >
-        Projects &amp; Releases
-      </h1>
-      <p data-i18n="projects-subtitle" style="--delay: 75ms" class="text-sm leading-relaxed text-[var(--text-muted)]">
+      <div style="--delay: 0ms" class="flex flex-wrap items-baseline gap-3">
+        <h1
+          class="text-4xl font-extrabold tracking-[-0.035em] text-[var(--text)] sm:text-5xl"
+        >
+          <span data-i18n="projects-title-prefix">Projects &amp;</span>{' '}
+          <span data-i18n="projects-title-accent" class="font-editorial font-normal text-[var(--accent)]">Releases</span>
+        </h1>
+        <span class="font-mono text-xs font-medium text-[var(--text-muted)]">
+          [ {String(sortedProjects.length).padStart(2, '0')} ]
+        </span>
+      </div>
+      <p data-i18n="projects-subtitle" style="--delay: 75ms" class="max-w-2xl text-sm leading-relaxed text-[var(--text-muted)]">
         Filter by discipline or ownership. Solo apps, games, and startups remain 100% owned by
         their creators; collective tags mark shared builds.
       </p>
     </div>
 
-    <div class="liquid-glass mt-8 space-y-4 rounded-3xl p-4 sm:p-5">
+    <div class="paper-card mt-8 space-y-4 rounded-3xl p-4 sm:p-5">
       <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div class="flex flex-wrap items-center gap-2">
-          <span data-i18n="filter-category" class="mr-1 text-xs font-medium text-[var(--text-muted)]">Category</span>
+          <span data-i18n="filter-category" class="mr-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Category</span>
           <div
             data-seg-track="category"
-            class="liquid-recess relative inline-flex flex-wrap items-center gap-1 rounded-2xl p-1"
+            class="paper-recess relative inline-flex flex-wrap items-center gap-1 rounded-2xl p-1"
             role="group"
             aria-label="Filter by category"
           >
             <span
               data-seg-indicator="category"
               aria-hidden="true"
-              class="liquid-pill pointer-events-none absolute top-1 left-0 rounded-xl opacity-0"
+              class="paper-pill pointer-events-none absolute top-1 left-0 rounded-xl shadow-xs opacity-0"
             ></span>
             {
               categoryOptions.map((opt) => (
@@ -71,7 +75,7 @@ const ownershipOptions = [
                   data-filter-category={opt.value}
                   data-i18n={opt.i18n}
                   aria-pressed={opt.value === 'all' ? 'true' : 'false'}
-                  class={`btn-press relative z-10 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors duration-150 ${
+                  class={`btn-press relative z-10 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ${
                     opt.value === 'all'
                       ? 'text-[var(--text)]'
                       : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -85,17 +89,17 @@ const ownershipOptions = [
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <span data-i18n="filter-ownership" class="mr-1 text-xs font-medium text-[var(--text-muted)]">Ownership</span>
+          <span data-i18n="filter-ownership" class="mr-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Ownership</span>
           <div
             data-seg-track="ownership"
-            class="liquid-recess relative inline-flex flex-wrap items-center gap-1 rounded-2xl p-1"
+            class="paper-recess relative inline-flex flex-wrap items-center gap-1 rounded-2xl p-1"
             role="group"
             aria-label="Filter by ownership"
           >
             <span
               data-seg-indicator="ownership"
               aria-hidden="true"
-              class="liquid-pill pointer-events-none absolute top-1 left-0 rounded-xl opacity-0"
+              class="paper-pill pointer-events-none absolute top-1 left-0 rounded-xl shadow-xs opacity-0"
             ></span>
             {
               ownershipOptions.map((opt) => (
@@ -104,7 +108,7 @@ const ownershipOptions = [
                   data-filter-ownership={opt.value}
                   data-i18n={opt.i18n}
                   aria-pressed={opt.value === 'all' ? 'true' : 'false'}
-                  class={`btn-press relative z-10 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors duration-150 ${
+                  class={`btn-press relative z-10 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ${
                     opt.value === 'all'
                       ? 'text-[var(--text)]'
                       : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -135,15 +139,15 @@ const ownershipOptions = [
   </section>
 
   <section class="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-    <div id="projects-grid" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div id="projects-grid" class="grid gap-5 md:grid-cols-2">
       {sortedProjects.map((project) => <ProjectCard project={project} memberNames={memberNames} />)}
     </div>
 
     <div
       id="projects-empty"
-      class="liquid-glass mt-6 hidden rounded-3xl p-10 text-center"
+      class="paper-card mt-6 hidden rounded-3xl p-10 text-center"
     >
-      <p data-i18n="projects-empty-title" class="text-base font-medium text-[var(--text)]">
+      <p data-i18n="projects-empty-title" class="text-base font-semibold text-[var(--text)]">
         No projects match that category and ownership combination.
       </p>
       <p data-i18n="projects-empty-sub" class="mt-1 text-sm text-[var(--text-muted)]">
@@ -153,7 +157,7 @@ const ownershipOptions = [
         type="button"
         id="empty-reset-btn"
         data-i18n="projects-show-all"
-        class="btn-press btn-accent mt-4 rounded-full px-5 py-2 text-sm font-semibold"
+        class="btn-press btn-ink mt-4 rounded-full px-5 py-2 text-sm font-semibold"
       >
         Show all projects
       </button>

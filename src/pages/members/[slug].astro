@@ -66,19 +66,19 @@ const hasDetailsSidebar =
       </a>
     </nav>
 
-    <header class="liquid-glass hero-stagger rounded-3xl p-6 sm:p-8">
+    <header class="paper-card hero-stagger rounded-3xl p-6 sm:p-8">
       <div style="--delay: 0ms" class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
         <div class="flex items-center gap-4">
-          <div class="liquid-recess flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl font-mono text-lg font-bold text-[var(--accent)]">
+          <div class="paper-recess flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl font-mono text-lg font-bold text-[var(--accent)]">
             {initials}
           </div>
           <div class="min-w-0 space-y-1">
             <div class="flex flex-wrap items-center gap-2.5">
-              <h1 class="text-2xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-4xl">
+              <h1 class="text-3xl font-extrabold tracking-[-0.03em] text-[var(--text)] sm:text-4xl">
                 {data.name}
               </h1>
               {data.handle && (
-                <span class="liquid-recess rounded-full px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)]">
+                <span class="paper-recess rounded-full px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)]">
                   {data.handle}
                 </span>
               )}
@@ -105,7 +105,7 @@ const hasDetailsSidebar =
                 href={data.links[item.key]}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn-press liquid-recess rounded-full px-4 py-2 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+                class="btn-press btn-paper rounded-full px-4 py-2 font-mono text-xs font-medium"
               >
                 {item.label} ↗
               </a>
@@ -113,7 +113,7 @@ const hasDetailsSidebar =
             {data.links.email && (
               <a
                 href={`mailto:${data.links.email}`}
-                class="btn-press btn-accent rounded-full px-4 py-2 font-mono text-xs font-semibold"
+                class="btn-press btn-ink rounded-full px-4 py-2 font-mono text-xs font-semibold"
               >
                 Email ↗
               </a>
@@ -125,8 +125,8 @@ const hasDetailsSidebar =
 
     <div class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div class="min-w-0 space-y-8">
-        <section class="liquid-glass space-y-3 rounded-3xl p-6 sm:p-7">
-          <h2 data-i18n="member-about" class="text-lg font-semibold tracking-tight text-[var(--text)]">
+        <section class="paper-card space-y-3 rounded-3xl p-6 sm:p-7">
+          <h2 data-i18n="member-about" class="text-lg font-extrabold tracking-tight text-[var(--text)]">
             About
           </h2>
           <p
@@ -139,8 +139,8 @@ const hasDetailsSidebar =
 
         {
           data.story.length > 0 && (
-            <section class="liquid-glass space-y-3.5 rounded-3xl p-6 sm:p-7">
-              <h2 data-i18n="member-story" class="text-lg font-semibold tracking-tight text-[var(--text)]">
+            <section class="paper-card space-y-3.5 rounded-3xl p-6 sm:p-7">
+              <h2 data-i18n="member-story" class="text-lg font-extrabold tracking-tight text-[var(--text)]">
                 My Story
               </h2>
               <div class="space-y-3 text-sm leading-relaxed text-[var(--text-muted)]">
@@ -154,16 +154,16 @@ const hasDetailsSidebar =
 
         {
           data.hobbies.length > 0 && (
-            <section class="liquid-glass space-y-4 rounded-3xl p-6 sm:p-7">
-              <h2 data-i18n="member-hobbies" class="text-lg font-semibold tracking-tight text-[var(--text)]">
+            <section class="paper-card space-y-4 rounded-3xl p-6 sm:p-7">
+              <h2 data-i18n="member-hobbies" class="text-lg font-extrabold tracking-tight text-[var(--text)]">
                 Hobbies &amp; Interests
               </h2>
               <div class="grid gap-3 sm:grid-cols-2">
                 {data.hobbies.map((hobby, idx) => (
-                  <div class="liquid-recess space-y-1 rounded-2xl p-4">
+                  <div class="paper-recess space-y-1 rounded-2xl p-4">
                     <h3
                       data-i18n={`member.${id}.hobby.${idx}.title`}
-                      class="text-sm font-semibold text-[var(--text)]"
+                      class="text-sm font-bold text-[var(--text)]"
                     >
                       {hobby.title}
                     </h3>
@@ -185,8 +185,8 @@ const hasDetailsSidebar =
         hasDetailsSidebar && (
           <aside class="space-y-6">
             {data.education.length > 0 && (
-              <div class="liquid-glass space-y-3.5 rounded-3xl p-6">
-                <h2 data-i18n="member-education" class="text-sm font-semibold tracking-tight text-[var(--text)]">
+              <div class="paper-card space-y-3.5 rounded-3xl p-6">
+                <h2 data-i18n="member-education" class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   Education
                 </h2>
                 <ul class="space-y-3">
@@ -223,13 +223,13 @@ const hasDetailsSidebar =
             )}
 
             {data.languages.length > 0 && (
-              <div class="liquid-glass space-y-3 rounded-3xl p-6">
-                <h2 data-i18n="member-languages" class="text-sm font-semibold tracking-tight text-[var(--text)]">
+              <div class="paper-card space-y-3 rounded-3xl p-6">
+                <h2 data-i18n="member-languages" class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   Languages
                 </h2>
                 <ul class="space-y-2 text-xs">
                   {data.languages.map((lang, idx) => (
-                    <li class="liquid-recess flex items-center justify-between rounded-xl px-3 py-2">
+                    <li class="paper-recess flex items-center justify-between rounded-xl px-3 py-2">
                       <span
                         data-i18n={`member.${id}.lang.${idx}.name`}
                         class="font-medium text-[var(--text)]"
@@ -248,13 +248,13 @@ const hasDetailsSidebar =
               </div>
             )}
 
-            <div class="liquid-glass space-y-3 rounded-3xl p-6">
-              <h2 data-i18n="member-focus" class="text-sm font-semibold tracking-tight text-[var(--text)]">
+            <div class="paper-card space-y-3 rounded-3xl p-6">
+              <h2 data-i18n="member-focus" class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 Focus Areas
               </h2>
               <div class="flex flex-wrap gap-1.5">
                 {data.focusAreas.map((area) => (
-                  <span class="liquid-recess rounded-lg px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)]">
+                  <span class="paper-recess rounded-lg px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)]">
                     {area}
                   </span>
                 ))}
@@ -262,13 +262,13 @@ const hasDetailsSidebar =
             </div>
 
             {data.techStack.length > 0 && (
-              <div class="liquid-glass space-y-3 rounded-3xl p-6">
-                <h2 data-i18n="member-stack" class="text-sm font-semibold tracking-tight text-[var(--text)]">
+              <div class="paper-card space-y-3 rounded-3xl p-6">
+                <h2 data-i18n="member-stack" class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   Tech Stack
                 </h2>
                 <div class="flex flex-wrap gap-1.5">
                   {data.techStack.map((tech) => (
-                    <span class="liquid-recess rounded-lg px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)]">
+                    <span class="paper-recess rounded-lg px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)]">
                       {tech}
                     </span>
                   ))}
@@ -283,15 +283,15 @@ const hasDetailsSidebar =
     {
       memberProjects.length > 0 && (
         <section class="mt-12 space-y-5">
-          <div class="flex items-baseline justify-between gap-4">
-            <h2 data-i18n="member-projects" class="text-2xl font-semibold tracking-[-0.022em] text-[var(--text)]">
+          <div class="flex items-baseline gap-2.5">
+            <h2 data-i18n="member-projects" class="text-2xl font-extrabold tracking-[-0.03em] text-[var(--text)]">
               Projects
             </h2>
-            <span class="font-mono text-xs tabular-nums text-[var(--text-muted)]">
-              {memberProjects.length}
+            <span class="font-mono text-xs font-medium text-[var(--text-muted)]">
+              [ {String(memberProjects.length).padStart(2, '0')} ]
             </span>
           </div>
-          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div class="grid gap-5 md:grid-cols-2">
             {memberProjects.map(({ project }) => (
               <ProjectCard project={project} memberNames={memberNames} />
             ))}
@@ -303,14 +303,14 @@ const hasDetailsSidebar =
     {
       memberUpdates.length > 0 && (
         <section class="mt-12 space-y-4">
-          <h2 data-i18n="member-updates" class="text-2xl font-semibold tracking-[-0.022em] text-[var(--text)]">
+          <h2 data-i18n="member-updates" class="text-2xl font-extrabold tracking-[-0.03em] text-[var(--text)]">
             Updates &amp; Devlogs
           </h2>
           <div class="grid gap-4 md:grid-cols-2">
             {memberUpdates.map((post) => (
               <a
                 href={withBase(`/updates/${post.id}/`)}
-                class="liquid-glass liquid-glass-interactive flex flex-col justify-between gap-2 rounded-2xl p-5"
+                class="paper-card paper-card-interactive flex flex-col justify-between gap-2 rounded-2xl p-5"
               >
                 <div class="space-y-1.5">
                   <div class="flex items-center gap-2 font-mono text-xs text-[var(--text-muted)]">

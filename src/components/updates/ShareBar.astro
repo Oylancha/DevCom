@@ -12,7 +12,7 @@ const xHref = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encoded
 ---
 
 <div
-  class="liquid-glass flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"
+  class="paper-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"
   aria-label="Share this post"
 >
   <span data-i18n="share-label" class="text-xs font-medium tracking-tight text-[var(--text-muted)]">
@@ -23,7 +23,7 @@ const xHref = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encoded
     <button
       type="button"
       data-copy-url={url}
-      class="btn-press liquid-recess inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+      class="btn-press btn-paper inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium"
     >
       <span data-copy-label data-i18n="share-copy">Copy link</span>
     </button>
@@ -32,7 +32,7 @@ const xHref = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encoded
       href={linkedinHref}
       target="_blank"
       rel="noopener noreferrer"
-      class="btn-press liquid-recess inline-flex items-center rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+      class="btn-press btn-paper inline-flex items-center rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
     >
       LinkedIn ↗
     </a>
@@ -41,7 +41,7 @@ const xHref = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encoded
       href={xHref}
       target="_blank"
       rel="noopener noreferrer"
-      class="btn-press liquid-recess inline-flex items-center rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+      class="btn-press btn-paper inline-flex items-center rounded-xl px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
     >
       X / Twitter ↗
     </a>

@@ -28,7 +28,7 @@ const relatedProjectTitle = data.relatedProject
 <article
   data-update-card
   data-type={data.type}
-  class="liquid-glass liquid-glass-interactive group overflow-hidden rounded-3xl"
+  class="paper-card paper-card-interactive group overflow-hidden rounded-3xl"
 >
   <div class={`grid ${data.coverImage ? 'md:grid-cols-[minmax(0,280px)_minmax(0,1fr)]' : ''}`}>
     {
@@ -53,7 +53,7 @@ const relatedProjectTitle = data.relatedProject
         <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
           <span
             data-i18n={`type-${data.type}`}
-            class="liquid-recess rounded-full px-2.5 py-0.5 text-[11px] font-medium text-[var(--text)]"
+            class="paper-recess rounded-full px-2.5 py-0.5 text-[11px] font-medium text-[var(--text)]"
           >
             {UPDATE_TYPE_LABELS[data.type]}
           </span>

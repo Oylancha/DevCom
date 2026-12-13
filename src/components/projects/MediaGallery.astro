@@ -43,7 +43,7 @@ const videoItems = items.filter(
 
       {imageItems.length > 0 && (
         <div class="space-y-3" data-gallery-root>
-          <div class="liquid-glass relative overflow-hidden rounded-3xl">
+          <div class="paper-card relative overflow-hidden rounded-3xl">
             <button
               type="button"
               data-gallery-expand
@@ -66,7 +66,7 @@ const videoItems = items.filter(
                   type="button"
                   data-gallery-prev
                   aria-label="Previous image"
-                  class="btn-press liquid-chrome absolute top-1/2 left-3 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text)]"
+                  class="btn-press paper-pill absolute top-1/2 left-3 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text)] shadow-md"
                 >
                   <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="15 18 9 12 15 6" />
@@ -76,7 +76,7 @@ const videoItems = items.filter(
                   type="button"
                   data-gallery-next
                   aria-label="Next image"
-                  class="btn-press liquid-chrome absolute top-1/2 right-3 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text)]"
+                  class="btn-press paper-pill absolute top-1/2 right-3 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text)] shadow-md"
                 >
                   <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="9 18 15 12 9 6" />
@@ -140,7 +140,7 @@ const videoItems = items.filter(
           >
             <div
               data-lightbox-panel
-              class="lightbox-panel liquid-chrome relative w-full max-w-5xl touch-none overflow-hidden rounded-3xl"
+              class="lightbox-panel paper-card relative w-full max-w-5xl touch-none overflow-hidden rounded-3xl"
             >
               <div class="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
                 <span class="font-mono text-xs tabular-nums text-[var(--text-muted)]" data-lightbox-counter>
@@ -150,7 +150,7 @@ const videoItems = items.filter(
                   type="button"
                   data-lightbox-close
                   aria-label="Close preview"
-                  class="btn-press liquid-recess inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--text)]"
+                  class="btn-press paper-recess inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--text)]"
                 >
                   <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M18 6 6 18M6 6l12 12" />
@@ -171,7 +171,7 @@ const videoItems = items.filter(
                       type="button"
                       data-lightbox-prev
                       aria-label="Previous image"
-                      class="btn-press liquid-chrome absolute top-1/2 left-3 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text)]"
+                      class="btn-press paper-pill absolute top-1/2 left-3 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text)] shadow-md"
                     >
                       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="15 18 9 12 15 6" />
@@ -181,7 +181,7 @@ const videoItems = items.filter(
                       type="button"
                       data-lightbox-next
                       aria-label="Next image"
-                      class="btn-press liquid-chrome absolute top-1/2 right-3 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text)]"
+                      class="btn-press paper-pill absolute top-1/2 right-3 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text)] shadow-md"
                     >
                       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="9 18 15 12 9 6" />

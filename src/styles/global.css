@@ -2,8 +2,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
-  :root {
-    /* Apple-inspired Liquid Glass palette — Light (Pearl Frost) */
+  /* ================================================================
+     Admin Panel Theme (Liquid Glass preserved untouched)
+     ================================================================ */
+  html[data-surface="liquid"] {
     --bg: #f3f5f9;
     --bg-elevated: #ffffff;
     --surface: rgba(255, 255, 255, 0.72);
@@ -36,16 +38,14 @@
     --accent-soft: rgba(0, 113, 227, 0.11);
     --accent-border: rgba(0, 113, 227, 0.28);
 
-    /* Emil Kowalski motion tokens */
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --font-sans:
+      -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui,
+      "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
     color-scheme: light;
   }
 
-  html.dark {
-    /* Apple-inspired Liquid Glass palette — Dark (Obsidian Smoked Glass) */
+  html[data-surface="liquid"].dark {
     --bg: #07090e;
     --bg-elevated: #0f131c;
     --surface: rgba(21, 26, 38, 0.62);
@@ -81,6 +81,100 @@
     color-scheme: dark;
   }
 
+  /* ================================================================
+     Public Editorial Paper & Cobalt Grid Palette (Offscript-inspired)
+     ================================================================ */
+  html[data-surface="paper"] {
+    --bg: #f6f5f1;
+    --bg-elevated: #ffffff;
+    --surface: #ffffff;
+    --surface-elevated: #ffffff;
+    --surface-muted: #edeae2;
+    --surface-solid: #ffffff;
+
+    --border: rgba(18, 18, 18, 0.10);
+    --border-strong: rgba(18, 18, 18, 0.22);
+    --glass-specular: rgba(255, 255, 255, 0.9);
+    --glass-inner-ring: rgba(18, 18, 18, 0.03);
+
+    --glass-shadow:
+      0 1px 2px rgba(18, 18, 18, 0.04),
+      0 12px 26px -14px rgba(18, 18, 18, 0.10);
+    --glass-shadow-hover:
+      0 6px 14px rgba(18, 18, 18, 0.07),
+      0 22px 42px -14px rgba(18, 18, 18, 0.16);
+    --chrome-shadow:
+      0 4px 16px -8px rgba(18, 18, 18, 0.10);
+
+    --text: #121212;
+    --text-secondary: #2e2e2a;
+    --text-muted: #5d5c56;
+
+    --accent: #2142b8;
+    --accent-hover: #1a3599;
+    --accent-contrast: #ffffff;
+    --accent-soft: rgba(33, 66, 184, 0.10);
+    --accent-border: rgba(33, 66, 184, 0.28);
+
+    --ink-pill: #121212;
+    --ink-pill-hover: #272724;
+    --ink-pill-text: #ffffff;
+    --grid-line: rgba(18, 18, 18, 0.045);
+
+    --font-sans:
+      "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui,
+      "Segoe UI", Roboto, sans-serif;
+
+    color-scheme: light;
+  }
+
+  html[data-surface="paper"].dark {
+    --bg: #111215;
+    --bg-elevated: #191b20;
+    --surface: #181a1f;
+    --surface-elevated: #21232a;
+    --surface-muted: #24262e;
+    --surface-solid: #181a1f;
+
+    --border: rgba(255, 255, 255, 0.11);
+    --border-strong: rgba(255, 255, 255, 0.22);
+    --glass-specular: rgba(255, 255, 255, 0.08);
+    --glass-inner-ring: rgba(255, 255, 255, 0.04);
+
+    --glass-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.4),
+      0 14px 32px -14px rgba(0, 0, 0, 0.65);
+    --glass-shadow-hover:
+      0 6px 16px rgba(0, 0, 0, 0.48),
+      0 24px 44px -16px rgba(0, 0, 0, 0.75);
+    --chrome-shadow:
+      0 6px 24px -10px rgba(0, 0, 0, 0.65);
+
+    --text: #f5f4ef;
+    --text-secondary: #dedcd4;
+    --text-muted: #9c9b93;
+
+    --accent: #6891ff;
+    --accent-hover: #8aaaff;
+    --accent-contrast: #0a1020;
+    --accent-soft: rgba(104, 145, 255, 0.16);
+    --accent-border: rgba(104, 145, 255, 0.34);
+
+    --ink-pill: #f5f4ef;
+    --ink-pill-hover: #e4e2da;
+    --ink-pill-text: #121212;
+    --grid-line: rgba(255, 255, 255, 0.045);
+
+    color-scheme: dark;
+  }
+
+  :root {
+    /* Emil Kowalski motion tokens */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
   html {
     background-color: var(--bg);
     color: var(--text);
@@ -96,9 +190,7 @@
   body {
     background-color: var(--bg);
     color: var(--text);
-    font-family:
-      -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui,
-      "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: var(--font-sans);
     font-optical-sizing: auto;
     line-height: 1.6;
     min-height: 100dvh;
@@ -113,10 +205,19 @@
   h2,
   h3,
   .font-display {
-    font-family:
-      -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui,
-      "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: var(--font-sans);
     font-optical-sizing: auto;
+  }
+
+  .font-editorial {
+    font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+  }
+
+  .font-hand {
+    font-family: "Caveat", cursive, sans-serif;
   }
 
   code,
@@ -124,8 +225,8 @@
   pre,
   .font-mono {
     font-family:
-      ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas,
-      "Liberation Mono", monospace;
+      "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas,
+      monospace;
   }
 
   button,
@@ -159,8 +260,19 @@
 }
 
 /* ================================================================
-   Atmospheric Refraction Backdrop (static, calm depth for glass)
+   Backdrops: Paper Graph Grid (public) vs Ambient Refraction (admin)
    ================================================================ */
+.paper-grid {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
 .ambient-canvas {
   position: fixed;
   inset: 0;
@@ -180,7 +292,141 @@ html.dark .ambient-canvas {
 }
 
 /* ================================================================
-   Liquid Glass Surface Hierarchy
+   Editorial Paper Surfaces & Interactive Cards
+   ================================================================ */
+.paper-header {
+  background-color: rgba(246, 245, 241, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+html.dark .paper-header {
+  background-color: rgba(17, 18, 21, 0.88);
+}
+
+.paper-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--glass-shadow);
+  transition:
+    transform 220ms var(--ease-out),
+    border-color 180ms ease,
+    box-shadow 220ms var(--ease-out),
+    background-color 180ms ease;
+}
+
+.paper-recess {
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+
+.paper-pill {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+}
+
+.paper-card-interactive:active {
+  transform: scale(0.985);
+  transition-duration: 120ms;
+}
+
+/* Tilted hero sticker cards & craft mini-cards */
+.sticker-card {
+  transform: rotate(var(--tilt, 0deg));
+  transition:
+    transform 280ms var(--ease-out),
+    box-shadow 260ms var(--ease-out);
+  box-shadow:
+    0 14px 28px -16px rgba(18, 18, 18, 0.28),
+    0 2px 6px rgba(18, 18, 18, 0.08);
+}
+
+.sticker-card:active {
+  transform: rotate(0deg) scale(0.985);
+  transition-duration: 120ms;
+}
+
+/* Editorial Bento Showcase Cards */
+.bento-card {
+  border: 1px solid var(--border);
+  box-shadow: var(--glass-shadow);
+  transition:
+    transform 240ms var(--ease-out),
+    border-color 180ms ease,
+    box-shadow 240ms var(--ease-out);
+}
+
+.bento-card:active {
+  transform: scale(0.988);
+  transition-duration: 120ms;
+}
+
+/* Editorial CTA Buttons */
+.btn-ink {
+  background-color: var(--ink-pill);
+  color: var(--ink-pill-text);
+  border: 1px solid var(--ink-pill);
+  box-shadow: 0 4px 12px -6px rgba(18, 18, 18, 0.35);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-ink:hover {
+    background-color: var(--ink-pill-hover);
+  }
+}
+
+.btn-paper {
+  background-color: var(--surface-solid);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-paper:hover {
+    background-color: var(--surface-muted);
+  }
+}
+
+.btn-dashed {
+  border: 1.5px dashed var(--text);
+  background-color: var(--surface-solid);
+  color: var(--text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-dashed:hover {
+    background-color: var(--ink-pill);
+    color: var(--ink-pill-text);
+    border-style: solid;
+  }
+
+  .paper-card-interactive:hover,
+  .bento-card:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--glass-shadow-hover);
+    transform: translateY(-3px);
+  }
+
+  .sticker-card:hover {
+    transform: rotate(0deg) translateY(-4px) scale(1.015);
+    box-shadow:
+      0 20px 36px -14px rgba(18, 18, 18, 0.32),
+      0 4px 10px rgba(18, 18, 18, 0.1);
+  }
+
+  .group:hover .bento-device {
+    transform: rotate(0deg) translateY(-4px) scale(1.02);
+  }
+}
+
+.bento-device {
+  transform: rotate(var(--device-tilt, -3deg));
+  transition: transform 320ms var(--ease-out);
+}
+
+/* ================================================================
+   Liquid Glass Surface Hierarchy (preserved for /admin/ & shared hooks)
    ================================================================ */
 .liquid-chrome {
   background-color: var(--surface-elevated);
@@ -195,13 +441,8 @@ html.dark .ambient-canvas {
 .liquid-glass,
 .surface-card {
   background-color: var(--surface);
-  backdrop-filter: blur(18px) saturate(175%);
-  -webkit-backdrop-filter: blur(18px) saturate(175%);
   border: 1px solid var(--border);
-  box-shadow:
-    inset 0 1px 0 var(--glass-specular),
-    inset 0 0 0 1px var(--glass-inner-ring),
-    var(--glass-shadow);
+  box-shadow: var(--glass-shadow);
   transition:
     transform 220ms var(--ease-out),
     border-color 180ms ease,
@@ -209,7 +450,16 @@ html.dark .ambient-canvas {
     background-color 180ms ease;
 }
 
-/* Recessed container inside glass cards — never stack light-on-light blur */
+html[data-surface="liquid"] .liquid-glass,
+html[data-surface="liquid"] .surface-card {
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-specular),
+    inset 0 0 0 1px var(--glass-inner-ring),
+    var(--glass-shadow);
+}
+
 .liquid-recess {
   background-color: var(--surface-muted);
   border: 1px solid var(--border);
@@ -221,7 +471,6 @@ html.dark .ambient-canvas {
   box-shadow: inset 0 1px 0 var(--glass-specular);
 }
 
-/* Interactive surfaces: feedback on press, hover strictly gated to fine pointers */
 .surface-card-interactive:active,
 .liquid-glass-interactive:active {
   transform: scale(0.985);
@@ -262,13 +511,12 @@ html.dark .ambient-canvas {
   transform: scale(0.97);
 }
 
-/* Primary Apple-style Liquid Glass button */
 .btn-accent {
   background-color: var(--accent);
   color: var(--accent-contrast);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 6px 18px -6px rgba(0, 113, 227, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 6px 18px -6px rgba(33, 66, 184, 0.40);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -371,9 +619,7 @@ html.dark .ambient-canvas {
     transform 250ms var(--ease-out);
 }
 
-/* ================================================================
-   Crossfade seam blur for gallery stage image switches
-   ================================================================ */
+/* Crossfade seam blur for gallery stage image switches */
 .gallery-stage-img {
   transition:
     opacity 180ms ease,
@@ -402,7 +648,7 @@ html.dark .ambient-canvas {
 .prose-content h3,
 .prose-content h4 {
   color: var(--text);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.02em;
   margin-top: 2rem;
   margin-bottom: 0.65rem;
@@ -505,6 +751,9 @@ html.dark .ambient-canvas {
 
   .surface-card-interactive:active,
   .liquid-glass-interactive:active,
+  .paper-card-interactive:active,
+  .bento-card:active,
+  .sticker-card:active,
   .btn-press:active {
     transform: none;
   }
@@ -512,6 +761,10 @@ html.dark .ambient-canvas {
   @media (hover: hover) and (pointer: fine) {
     .surface-card-interactive:hover,
     .liquid-glass-interactive:hover,
+    .paper-card-interactive:hover,
+    .bento-card:hover,
+    .sticker-card:hover,
+    .group:hover .bento-device,
     .group:hover .media-zoom {
       transform: none;
     }
@@ -537,6 +790,7 @@ html.dark .ambient-canvas {
 @media (prefers-reduced-transparency: reduce) {
   .liquid-chrome,
   .liquid-glass,
+  .paper-header,
   .surface-card {
     background-color: var(--surface-solid);
     backdrop-filter: none;
@@ -547,8 +801,12 @@ html.dark .ambient-canvas {
 @media (prefers-contrast: more) {
   .liquid-chrome,
   .liquid-glass,
+  .paper-header,
+  .paper-card,
+  .bento-card,
   .surface-card,
-  .liquid-recess {
+  .liquid-recess,
+  .paper-recess {
     background-color: var(--surface-solid);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;

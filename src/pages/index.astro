@@ -3,8 +3,17 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/projects/ProjectCard.astro';
+import craftGamedev from '../assets/collective/craft-gamedev.jpg';
+import craft3d from '../assets/collective/craft-3d.jpg';
+import craftLanguage from '../assets/collective/craft-language.jpg';
+import craftWeb from '../assets/collective/craft-web.jpg';
 import { SITE } from '../config/site';
-import { sortProjects, UPDATE_TYPE_LABELS } from '../lib/projects';
+import {
+  CATEGORY_SHORT_PILLS,
+  getProjectVisualTheme,
+  resolveOrderedProjects,
+  UPDATE_TYPE_LABELS,
+} from '../lib/projects';
 import { getReadingTime } from '../lib/readingTime';
 import { withBase } from '../lib/url';
 
@@ -17,110 +26,396 @@ const [allProjects, allMembers, allUpdates] = await Promise.all([
 const sortedMembers = [...allMembers].sort((a, b) => a.data.order - b.data.order);
 const memberNames = new Map(sortedMembers.map((m) => [m.id, m.data.name]));
 
-const { home } = SITE;
+const home = SITE.home;
 
-const featuredProjects = sortProjects(allProjects)
-  .filter((p) => p.data.featured)
-  .slice(0, home.featuredLimit || 4);
+const heroProjects = resolveOrderedProjects(allProjects, home.heroProjectSlugs, 4);
+const featuredProjects = resolveOrderedProjects(
+  allProjects,
+  home.featuredProjectSlugs,
+  home.featuredLimit || 4
+);
 
 const latestUpdate = [...allUpdates].sort(
   (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
 )[0];
+
+const heroTilts = ['-3deg', '2.8deg', '-2.2deg', '2.5deg'];
+
+const craftCards = [
+  {
+    image: craftGamedev,
+    alt: 'Game developer illustration with headphones at sunset',
+    label: 'Game Dev',
+    i18n: 'craft-gamedev',
+    dot: 'bg-emerald-500',
+    tilt: '-3deg',
+    href: '/projects/',
+  },
+  {
+    image: craft3d,
+    alt: 'Stylized 3D studio character illustration on lavender',
+    label: '3D & Tools',
+    i18n: 'craft-3d',
+    dot: 'bg-violet-500',
+    tilt: '2.5deg',
+    href: '/members/',
+  },
+  {
+    image: craftLanguage,
+    alt: 'Botanical risograph illustration in warm cream',
+    label: 'Language Tech',
+    i18n: 'craft-lang',
+    dot: 'bg-amber-500',
+    tilt: '-2deg',
+    href: '/projects/',
+  },
+  {
+    image: craftWeb,
+    alt: 'Twilight cityscape skyline illustration in cobalt blue',
+    label: 'Web Dev',
+    i18n: 'craft-web',
+    dot: 'bg-sky-500',
+    tilt: '3deg',
+    href: '/projects/',
+  },
+];
 ---
 
 <BaseLayout description={SITE.tagline}>
-  <section class="mx-auto max-w-6xl px-4 pt-12 pb-12 sm:px-6 sm:pt-20 sm:pb-16">
-    <div class="hero-stagger max-w-3xl space-y-6">
-      <h1
-        style="--delay: 0ms"
-        data-i18n="hero-tagline"
-        class="text-4xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-6xl sm:leading-[1.06]"
-      >
-        {home.heroTitle || SITE.tagline}
-      </h1>
+  <!-- Hero Section -->
+  <section class="mx-auto max-w-6xl px-4 pt-10 pb-14 sm:px-6 sm:pt-14 sm:pb-16">
+    <div class="grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-10">
+      <!-- Left Editorial Copy -->
+      <div class="hero-stagger space-y-6">
+        <div style="--delay: 0ms" class="flex items-center gap-2">
+          <span
+            data-i18n="hero-badge"
+            class="inline-flex -rotate-2 items-center rounded-full border border-[var(--text)] bg-[var(--surface-solid)] px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.14em] text-[var(--text)] uppercase"
+          >
+            Independent Collective
+          </span>
+          <svg
+            class="h-6 w-8 text-[var(--text-muted)]"
+            viewBox="0 0 36 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M2 16 C 12 4, 24 6, 30 15" />
+            <path d="M25 14 L 31 16 L 30 10" />
+          </svg>
+        </div>
 
-      {home.heroSubtitle && (
+        <h1
+          style="--delay: 40ms"
+          class="text-5xl font-extrabold tracking-[-0.045em] text-[var(--text)] sm:text-6xl lg:text-[4.45rem] lg:leading-[0.97]"
+        >
+          <span data-i18n="hero-title-prefix">{home.heroTitlePrefix ?? 'Build'}</span>{' '}
+          <span data-i18n="hero-title-italic" class="font-editorial pr-1 font-normal text-[var(--accent)]">
+            {home.heroTitleItalic ?? 'beyond'}
+          </span>{' '}
+          <span data-i18n="hero-title-suffix" class="block sm:inline">
+            {home.heroTitleSuffix ?? 'the brief'}
+          </span>
+        </h1>
+
         <p
-          style="--delay: 50ms"
+          style="--delay: 90ms"
           data-i18n="hero-subtitle"
-          class="max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg"
+          class="max-w-lg text-sm leading-relaxed text-[var(--text-muted)] sm:text-base"
         >
-          {home.heroSubtitle}
+          {home.heroSubtitle || SITE.tagline}
         </p>
-      )}
 
-      <div style="--delay: 90ms" class="flex flex-wrap items-center gap-3 pt-1">
-        <a
-          href={withBase(home.primaryCtaHref || '/projects/')}
-          data-i18n="hero-cta-projects"
-          class="btn-press btn-accent inline-flex items-center rounded-full px-6 py-2.5 text-sm font-semibold"
+        <div style="--delay: 130ms" class="flex flex-wrap items-center gap-3 pt-1">
+          <a
+            href={withBase(home.primaryCtaHref || '/projects/')}
+            data-i18n="hero-cta-projects"
+            class="btn-press btn-ink inline-flex items-center rounded-full px-6 py-3 text-sm font-semibold"
+          >
+            {home.primaryCtaLabel}
+          </a>
+          <a
+            href={withBase(home.secondaryCtaHref || '/contact/')}
+            data-i18n="hero-cta-contact"
+            class="btn-press btn-paper inline-flex items-center rounded-full px-6 py-3 text-sm font-semibold"
+          >
+            {home.secondaryCtaLabel}
+          </a>
+        </div>
+
+        <div
+          style="--delay: 170ms"
+          class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 font-mono text-xs text-[var(--text-muted)]"
         >
-          {home.primaryCtaLabel}
-        </a>
-        <a
-          href={withBase(home.secondaryCtaHref || '/contact/')}
-          data-i18n="hero-cta-contact"
-          class="btn-press liquid-glass liquid-glass-interactive inline-flex items-center rounded-full px-6 py-2.5 text-sm font-medium text-[var(--text)]"
+          <span>
+            <strong class="font-semibold text-[var(--text)]">{sortedMembers.length}</strong>{' '}
+            <span data-i18n="stat-members">{sortedMembers.length === 1 ? 'member' : 'members'}</span>
+          </span>
+          <span aria-hidden="true">•</span>
+          <span>
+            <strong class="font-semibold text-[var(--text)]">{allProjects.length}</strong>{' '}
+            <span data-i18n="stat-active-projects">active projects</span>
+          </span>
+          <span aria-hidden="true">•</span>
+          <span>
+            <strong class="font-semibold text-[var(--text)]">1</strong>{' '}
+            <span data-i18n="stat-collective">collective</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Right Tilted Sticker Collage -->
+      <div class="relative mx-auto w-full max-w-xl lg:max-w-none">
+        <div
+          class="font-hand pointer-events-none mb-2 hidden items-center gap-1.5 pl-6 text-lg text-[#C23414] sm:flex dark:text-[#FF8A6B]"
+          aria-hidden="true"
         >
-          {home.secondaryCtaLabel}
-        </a>
+          <span>{heroProjects[0]?.data.title.split(' ')[0] ?? 'Showcase'}</span>
+          <svg class="h-4 w-5 translate-y-1" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M2 3 C 10 4, 16 10, 18 17" />
+            <path d="M14 14 L 18 18 L 21 13" />
+          </svg>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          {
+            heroProjects.map((project, idx) => {
+              const theme = getProjectVisualTheme(project.id, project.data.category);
+              const tilt = heroTilts[idx % heroTilts.length];
+              return (
+                <a
+                  href={withBase(`/projects/${project.id}/`)}
+                  style={`--tilt: ${tilt};`}
+                  class={`sticker-card group block overflow-hidden rounded-2xl border border-black/10 p-2 ${theme.stickerBg} ${
+                    idx % 2 === 1 ? 'sm:translate-y-4' : ''
+                  }`}
+                >
+                  <div class="overflow-hidden rounded-xl bg-black/15">
+                    <Image
+                      src={project.data.coverImage}
+                      alt={project.data.coverAlt}
+                      width={560}
+                      height={340}
+                      class="media-zoom aspect-[16/10] w-full object-cover"
+                    />
+                  </div>
+                  <div class="mt-2 flex items-center justify-between gap-2 rounded-xl bg-[var(--surface-solid)] px-3 py-2 text-[#121212] dark:text-[#F5F4EF]">
+                    <div class="min-w-0">
+                      <p class="truncate text-xs font-bold tracking-tight">
+                        {project.data.title}
+                      </p>
+                      <p class="truncate text-[10px] text-[var(--text-muted)]">
+                        {project.data.techStack[0] ?? project.data.year}
+                      </p>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-1.5">
+                      <span
+                        class={`rounded-full px-2 py-0.5 font-mono text-[9px] font-bold tracking-wider uppercase ${theme.stickerPill}`}
+                      >
+                        {CATEGORY_SHORT_PILLS[project.data.category]}
+                      </span>
+                      <span class="text-xs font-bold transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">
+                        →
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              );
+            })
+          }
+        </div>
+
+        <div
+          class="font-hand pointer-events-none mt-4 hidden justify-end pr-2 text-base text-[var(--text-muted)] sm:flex"
+          aria-hidden="true"
+        >
+          <span>small projects, big ideas ✦</span>
+        </div>
       </div>
     </div>
   </section>
 
-  <section data-reveal class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p data-i18n="sec-selected" class="text-xs font-semibold tracking-tight text-[var(--accent)]">
-          Selected Work
-        </p>
+  <!-- Featured Projects Bento Section -->
+  <section data-reveal class="mx-auto max-w-6xl border-t border-[var(--border)] px-4 py-12 sm:px-6">
+    <div class="mb-7 flex flex-wrap items-baseline justify-between gap-4">
+      <div class="flex items-baseline gap-2.5">
         <h2
           data-i18n="sec-featured-projects"
-          class="mt-1 text-2xl font-semibold tracking-[-0.022em] text-[var(--text)] sm:text-3xl"
+          class="text-2xl font-extrabold tracking-[-0.03em] text-[var(--text)] sm:text-3xl"
         >
           Featured Projects
         </h2>
+        <span class="font-mono text-xs font-medium text-[var(--text-muted)]">
+          [ {String(featuredProjects.length).padStart(2, '0')} ]
+        </span>
       </div>
       <a
         href={withBase('/projects/')}
         data-i18n="sec-view-all-projects"
-        class="btn-press liquid-pill rounded-full px-4 py-1.5 font-mono text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text)]"
+        class="btn-press font-mono text-xs font-medium text-[var(--text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)]"
       >
-        View all {allProjects.length} projects →
+        View all projects →
       </a>
     </div>
 
-    <div class="grid gap-6 md:grid-cols-2">
+    <div class="grid gap-5 md:grid-cols-2">
       {featuredProjects.map((project) => <ProjectCard project={project} memberNames={memberNames} />)}
     </div>
   </section>
 
+  <!-- About Us / Collective Section -->
+  {
+    home.showBuilders && (
+      <section data-reveal class="mx-auto max-w-6xl border-t border-[var(--border)] px-4 py-14 sm:px-6">
+        <div class="grid items-center gap-10 lg:grid-cols-[0.9fr_1.45fr_0.65fr]">
+          <!-- Left Copy -->
+          <div class="space-y-4">
+            <p
+              data-i18n="about-eyebrow"
+              class="font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase"
+            >
+              About Us
+            </p>
+            <h2 class="text-3xl font-extrabold tracking-[-0.035em] text-[var(--text)] sm:text-4xl sm:leading-[1.02]">
+              <span data-i18n="about-title">{home.aboutTitle ?? 'More than a team.'}</span>
+              <span
+                data-i18n="about-italic"
+                class="font-editorial block font-normal text-[var(--accent)]"
+              >
+                {home.aboutTitleItalic ?? 'A collective.'}
+              </span>
+            </h2>
+            <p
+              data-i18n="about-body"
+              class="text-sm leading-relaxed text-[var(--text-muted)]"
+            >
+              {home.aboutBody}
+            </p>
+            <div class="pt-1">
+              <a
+                href={withBase('/members/')}
+                data-i18n="about-cta"
+                class="btn-press btn-ink inline-flex items-center rounded-full px-5 py-2.5 text-xs font-semibold"
+              >
+                Learn more about us →
+              </a>
+            </div>
+          </div>
+
+          <!-- Center 4 Tilted Nano Banana 3 Craft Cards -->
+          <div class="space-y-2">
+            <div
+              class="font-hand pointer-events-none flex items-center justify-center gap-2 text-lg text-[var(--text-muted)]"
+              aria-hidden="true"
+            >
+              <span>different skills, shared goals</span>
+              <svg class="h-5 w-6 translate-y-1" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <path d="M2 4 C 14 4, 20 10, 21 19" />
+                <path d="M16 15 L 21 20 L 25 14" />
+              </svg>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-3.5">
+              {
+                craftCards.map((card, i) => (
+                  <a
+                    href={withBase(card.href)}
+                    style={`--tilt: ${card.tilt};`}
+                    class={`sticker-card group relative block overflow-hidden rounded-2xl border border-black/10 bg-[var(--surface-solid)] ${
+                      i % 2 === 1 ? 'sm:translate-y-2' : ''
+                    }`}
+                  >
+                    <Image
+                      src={card.image}
+                      alt={card.alt}
+                      width={360}
+                      height={480}
+                      class="media-zoom aspect-[3/4] w-full object-cover"
+                    />
+                    <span class="absolute right-2 bottom-2 left-2 inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-[#121212] shadow-xs backdrop-blur-xs">
+                      <span class={`h-1.5 w-1.5 shrink-0 rounded-full ${card.dot}`} aria-hidden="true"></span>
+                      <span data-i18n={card.i18n} class="truncate">{card.label}</span>
+                    </span>
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+
+          <!-- Right Dynamic Stats & Dashed Join CTA -->
+          <div class="flex flex-col justify-between gap-7 lg:items-end lg:text-right">
+            <div class="grid grid-cols-3 gap-4 sm:gap-6 lg:grid-cols-1 lg:gap-4">
+              <div class="flex flex-col lg:flex-row lg:items-baseline lg:justify-end lg:gap-2.5">
+                <span class="text-2xl font-extrabold tracking-tight text-[var(--text)] tabular-nums sm:text-3xl">
+                  {allProjects.length}
+                </span>
+                <span data-i18n="stat-active-projects" class="text-xs text-[var(--text-muted)]">
+                  active projects
+                </span>
+              </div>
+              <div class="flex flex-col lg:flex-row lg:items-baseline lg:justify-end lg:gap-2.5">
+                <span class="text-2xl font-extrabold tracking-tight text-[var(--text)] tabular-nums sm:text-3xl">
+                  {sortedMembers.length}
+                </span>
+                <span data-i18n="stat-core-members" class="text-xs text-[var(--text-muted)]">
+                  {sortedMembers.length === 1 ? 'core member' : 'core members'}
+                </span>
+              </div>
+              <div class="flex flex-col lg:flex-row lg:items-baseline lg:justify-end lg:gap-2.5">
+                <span class="text-2xl font-extrabold tracking-tight text-[var(--text)] sm:text-3xl">
+                  ∞
+                </span>
+                <span data-i18n="stat-ideas" class="text-xs text-[var(--text-muted)]">
+                  ideas to explore
+                </span>
+              </div>
+            </div>
+
+            <div class="relative inline-flex self-start lg:self-end">
+              <a
+                href={withBase('/contact/')}
+                data-i18n="cta-join-dashed"
+                class="btn-press btn-dashed inline-flex -rotate-2 items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold"
+              >
+                Join the Collective →
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Latest Devlog / Update -->
   {
     home.showLatestUpdate && latestUpdate && (
-  <section data-reveal class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p data-i18n="sec-from-lab" class="text-xs font-semibold tracking-tight text-[var(--accent)]">
-              From the Lab
-            </p>
+      <section data-reveal class="mx-auto max-w-6xl border-t border-[var(--border)] px-4 py-12 sm:px-6">
+        <div class="mb-6 flex flex-wrap items-baseline justify-between gap-4">
+          <div class="flex items-baseline gap-2.5">
             <h2
               data-i18n="sec-latest-update"
-              class="mt-1 text-2xl font-semibold tracking-[-0.022em] text-[var(--text)] sm:text-3xl"
+              class="text-2xl font-extrabold tracking-[-0.03em] text-[var(--text)]"
             >
               Latest Devlog &amp; Update
             </h2>
+            <span class="font-mono text-xs text-[var(--text-muted)]">
+              [ {UPDATE_TYPE_LABELS[latestUpdate.data.type]} ]
+            </span>
           </div>
           <a
             href={withBase('/updates/')}
             data-i18n="sec-all-updates"
-            class="btn-press liquid-pill rounded-full px-4 py-1.5 font-mono text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text)]"
+            class="btn-press font-mono text-xs font-medium text-[var(--text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)]"
           >
             All updates →
           </a>
         </div>
 
-        <article class="liquid-glass liquid-glass-interactive group overflow-hidden rounded-3xl">
-          <div class={`grid ${latestUpdate.data.coverImage ? 'md:grid-cols-[minmax(0,340px)_minmax(0,1fr)]' : ''}`}>
+        <article class="paper-card paper-card-interactive group overflow-hidden rounded-3xl">
+          <div class={`grid ${latestUpdate.data.coverImage ? 'md:grid-cols-[minmax(0,320px)_minmax(0,1fr)]' : ''}`}>
             {latestUpdate.data.coverImage && (
               <a
                 href={withBase(`/updates/${latestUpdate.id}/`)}
@@ -140,7 +435,7 @@ const latestUpdate = [...allUpdates].sort(
                 <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
                   <span
                     data-i18n={`type-${latestUpdate.data.type}`}
-                    class="liquid-recess rounded-full px-2.5 py-0.5 text-[11px] font-medium text-[var(--text)]"
+                    class="paper-recess rounded-full px-2.5 py-0.5 text-[11px] font-medium text-[var(--text)]"
                   >
                     {UPDATE_TYPE_LABELS[latestUpdate.data.type]}
                   </span>
@@ -154,7 +449,7 @@ const latestUpdate = [...allUpdates].sort(
                   <span>·</span>
                   <span>{getReadingTime(latestUpdate.body ?? '')}</span>
                 </div>
-                <h3 class="text-xl font-semibold tracking-tight text-[var(--text)]">
+                <h3 class="text-xl font-bold tracking-tight text-[var(--text)]">
                   <a
                     href={withBase(`/updates/${latestUpdate.id}/`)}
                     class="transition-colors duration-150 hover:text-[var(--accent)]"
@@ -175,7 +470,7 @@ const latestUpdate = [...allUpdates].sort(
                 <a
                   href={withBase(`/updates/${latestUpdate.id}/`)}
                   data-i18n="updates-read"
-                  class="btn-press font-mono font-medium text-[var(--accent)] hover:underline"
+                  class="btn-press font-mono font-semibold text-[var(--accent)] hover:underline"
                 >
                   Read post →
                 </a>
@@ -187,104 +482,38 @@ const latestUpdate = [...allUpdates].sort(
     )
   }
 
-  {
-    home.showBuilders && (
-  <section data-reveal class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p data-i18n="sec-guild" class="text-xs font-semibold tracking-tight text-[var(--accent)]">
-          The Guild
-        </p>
-        <h2
-          data-i18n="sec-builders"
-          class="mt-1 text-2xl font-semibold tracking-[-0.022em] text-[var(--text)] sm:text-3xl"
-        >
-          Independent Builders
-        </h2>
-      </div>
-      <a
-        href={withBase('/members/')}
-        data-i18n="sec-full-profiles"
-        class="btn-press liquid-pill rounded-full px-4 py-1.5 font-mono text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text)]"
-      >
-        Full member profiles →
-      </a>
-    </div>
-
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {
-        sortedMembers.map((member) => {
-          const initials = member.data.name
-            .split(' ')
-            .map((part) => part[0])
-            .slice(0, 2)
-            .join('');
-          return (
-            <a
-              href={withBase(`/members/${member.id}/`)}
-              class="liquid-glass liquid-glass-interactive flex items-center justify-between gap-3 rounded-3xl p-5"
-            >
-              <div class="flex min-w-0 items-center gap-3.5">
-                <div class="liquid-recess flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl font-mono text-xs font-bold text-[var(--accent)]">
-                  {initials}
-                </div>
-                <div class="min-w-0">
-                  <h3 class="truncate text-sm font-semibold text-[var(--text)]">
-                    {member.data.name}
-                  </h3>
-                  <p
-                    data-i18n={`member.${member.id}.role`}
-                    class="truncate text-xs text-[var(--text-muted)]"
-                  >
-                    {member.data.role}
-                  </p>
-                </div>
-              </div>
-              <span class="shrink-0 font-mono text-xs text-[var(--accent)]" aria-hidden="true">
-                →
-              </span>
-            </a>
-          );
-        })
-      }
-    </div>
-  </section>
-    )
-  }
-
+  <!-- Optional Bottom CTA Strip (controllable from Admin Panel) -->
   {
     home.showBottomCta && (
-  <section data-reveal class="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
-    <div
-      class="liquid-glass flex flex-col justify-between gap-6 rounded-3xl p-6 sm:flex-row sm:items-center sm:p-8"
-    >
-      <div class="max-w-xl space-y-1.5">
-        <h2 data-i18n="cta-title" class="text-xl font-semibold tracking-tight text-[var(--text)]">
-          {home.ctaTitle}
-        </h2>
-        <p data-i18n="cta-body" class="text-sm leading-relaxed text-[var(--text-muted)]">
-          {home.ctaBody}
-        </p>
-      </div>
-      <div class="flex flex-wrap gap-3">
-        <a
-          href={SITE.githubOrg}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn-press liquid-recess inline-flex items-center rounded-full px-5 py-2.5 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
-        >
-          GitHub ↗
-        </a>
-        <a
-          href={withBase('/contact/')}
-          data-i18n="cta-contact-btn"
-          class="btn-press btn-accent inline-flex items-center rounded-full px-5 py-2.5 text-sm font-semibold"
-        >
-          {home.ctaButtonLabel}
-        </a>
-      </div>
-    </div>
-  </section>
+      <section data-reveal class="mx-auto max-w-6xl px-4 pb-6 sm:px-6">
+        <div class="paper-card flex flex-col justify-between gap-6 rounded-3xl p-6 sm:flex-row sm:items-center sm:p-8">
+          <div class="max-w-xl space-y-1.5">
+            <h2 data-i18n="cta-title" class="text-xl font-extrabold tracking-tight text-[var(--text)]">
+              {home.ctaTitle}
+            </h2>
+            <p data-i18n="cta-body" class="text-sm leading-relaxed text-[var(--text-muted)]">
+              {home.ctaBody}
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <a
+              href={SITE.githubOrg}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-press btn-paper inline-flex items-center rounded-full px-5 py-2.5 font-mono text-xs font-semibold"
+            >
+              GitHub ↗
+            </a>
+            <a
+              href={withBase('/contact/')}
+              data-i18n="cta-contact-btn"
+              class="btn-press btn-ink inline-flex items-center rounded-full px-5 py-2.5 text-sm font-semibold"
+            >
+              {home.ctaButtonLabel}
+            </a>
+          </div>
+        </div>
+      </section>
     )
   }
 </BaseLayout>

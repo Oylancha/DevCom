@@ -6,6 +6,9 @@ import { withBase } from '../lib/url';
 
 const allMembers = await getCollection('members');
 const sortedMembers = [...allMembers].sort((a, b) => a.data.order - b.data.order);
+const repoSlug =
+  SITE.githubOrg.replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/\/$/, '') ||
+  'Oylancha/DevCom';
 
 const audiences = [
   {
@@ -35,15 +38,15 @@ const audiences = [
 >
   <section class="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:px-6">
     <div class="hero-stagger max-w-2xl space-y-3">
-      <p data-i18n="contact-eyebrow" style="--delay: 0ms" class="text-xs font-semibold tracking-tight text-[var(--accent)]">
+      <p data-i18n="contact-eyebrow" style="--delay: 0ms" class="font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase">
         Connect
       </p>
       <h1
         style="--delay: 0ms"
-        data-i18n="contact-title"
-        class="text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-5xl"
+        class="text-4xl font-extrabold tracking-[-0.035em] text-[var(--text)] sm:text-5xl"
       >
-        Get in Touch
+        <span data-i18n="contact-title-prefix">Get in</span>{' '}
+        <span data-i18n="contact-title-accent" class="font-editorial font-normal text-[var(--accent)]">Touch</span>
       </h1>
       <p style="--delay: 75ms" class="text-sm leading-relaxed text-[var(--text-muted)]">
         <span data-i18n="contact-subtitle-prefix">
@@ -53,7 +56,7 @@ const audiences = [
         <a
           href={withBase('/members/')}
           data-i18n="contact-subtitle-link"
-          class="text-[var(--accent)] underline underline-offset-2"
+          class="font-medium text-[var(--accent)] underline underline-offset-2"
         >
           Members page
         </a>
@@ -62,13 +65,13 @@ const audiences = [
     </div>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
-      <div class="liquid-glass flex flex-col justify-between gap-5 rounded-3xl p-6 sm:p-7">
+      <div class="paper-card flex flex-col justify-between gap-5 rounded-3xl p-6 sm:p-7">
         <div class="space-y-2">
-          <p data-i18n="contact-repo-label" class="text-xs font-medium text-[var(--text-muted)]">
+          <p data-i18n="contact-repo-label" class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Shared GitHub Repository
           </p>
-          <p class="break-all font-mono text-lg font-semibold text-[var(--text)] sm:text-xl">
-            Oylancha/DevCom
+          <p class="break-all font-mono text-lg font-bold text-[var(--text)] sm:text-xl">
+            {repoSlug}
           </p>
           <p data-i18n="contact-repo-desc" class="text-sm text-[var(--text-muted)]">
             Follow releases, open issues, or collaborate directly through our public repository.
@@ -81,23 +84,23 @@ const audiences = [
             target="_blank"
             rel="noopener noreferrer"
             data-i18n="contact-open-repo"
-            class="btn-press btn-accent inline-flex items-center rounded-full px-5 py-2 text-sm font-semibold"
+            class="btn-press btn-ink inline-flex items-center rounded-full px-5 py-2.5 text-sm font-semibold"
           >
             Open GitHub ↗
           </a>
           <a
             href={withBase('/members/')}
             data-i18n="contact-browse-members"
-            class="btn-press liquid-recess inline-flex items-center rounded-full px-4 py-2 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)]"
+            class="btn-press btn-paper inline-flex items-center rounded-full px-4 py-2.5 font-mono text-xs font-medium"
           >
             Browse Members →
           </a>
         </div>
       </div>
 
-      <div class="liquid-glass flex flex-col justify-between gap-5 rounded-3xl p-6 sm:p-7">
+      <div class="paper-card flex flex-col justify-between gap-5 rounded-3xl p-6 sm:p-7">
         <div class="space-y-2">
-          <p data-i18n="contact-builders-label" class="text-xs font-medium text-[var(--text-muted)]">
+          <p data-i18n="contact-builders-label" class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Direct Builder Contacts
           </p>
           <p data-i18n="contact-builders-desc" class="text-sm leading-relaxed text-[var(--text-muted)]">
@@ -108,7 +111,7 @@ const audiences = [
         <ul class="space-y-2.5">
           {
             sortedMembers.map((member) => (
-              <li class="liquid-recess flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
+              <li class="paper-recess flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
                 <div class="min-w-0">
                   <a
                     href={withBase(`/members/${member.id}/`)}
@@ -163,8 +166,8 @@ const audiences = [
     <div class="mt-10 grid gap-5 md:grid-cols-3">
       {
         audiences.map((item) => (
-          <div class="liquid-glass space-y-2 rounded-3xl p-6">
-            <h2 data-i18n={item.titleI18n} class="text-base font-semibold text-[var(--text)]">{item.title}</h2>
+          <div class="paper-card space-y-2 rounded-3xl p-6">
+            <h2 data-i18n={item.titleI18n} class="text-base font-bold text-[var(--text)]">{item.title}</h2>
             <p data-i18n={item.bodyI18n} class="text-sm leading-relaxed text-[var(--text-muted)]">{item.body}</p>
           </div>
         ))

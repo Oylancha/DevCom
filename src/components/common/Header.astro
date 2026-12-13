@@ -4,22 +4,29 @@ import { withBase } from '../../lib/url';
 
 interface Props {
   currentPath: string;
+  adminSurface?: boolean;
 }
 
-const { currentPath } = Astro.props;
+const { currentPath, adminSurface = false } = Astro.props;
 
 function isActive(href: string): boolean {
   const target = withBase(href);
-  if (href === '/') return currentPath === target;
+  if (href === '/') return currentPath === target || currentPath === `${target}index.html`;
   return currentPath === target || currentPath.startsWith(target);
 }
 
 const navI18nKeys: Record<string, string> = {
+  '/': 'nav-home',
   '/projects/': 'nav-projects',
   '/members/': 'nav-members',
   '/updates/': 'nav-updates',
   '/contact/': 'nav-contact',
 };
+
+const paperNav = [
+  { label: 'Home', href: '/' },
+  ...SITE.nav.filter((n) => n.href !== '/contact/'),
+];
 
 const langs = [
   { code: 'en', label: 'EN' },
@@ -28,196 +35,76 @@ const langs = [
 ] as const;
 ---
 
-<header
-  class="sticky top-0 z-40 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 sm:px-6"
->
-  <div
-    class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-20 bg-gradient-to-b from-[var(--bg)] via-[var(--bg)]/75 to-transparent"
-    aria-hidden="true"
-  ></div>
-
-  <div
-    class="liquid-chrome relative mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl px-3.5 sm:px-5"
-  >
-    <a
-      href={withBase('/')}
-      class="btn-press flex items-center gap-2.5 rounded-xl px-1.5 py-1 font-semibold tracking-tight text-[var(--text)]"
-    >
-      <img
-        src={withBase('/favicon.svg')}
-        alt=""
-        width="28"
-        height="28"
-        class="h-7 w-7 rounded-lg shadow-xs"
-      />
-      <span>{SITE.shortName}</span>
-      <span
-        class="liquid-recess hidden rounded-md px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wide text-[var(--text-muted)] sm:inline-block"
-      >
-        Lab
-      </span>
-    </a>
-
-    <nav
-      data-nav-track
-      class="relative hidden items-center gap-1 rounded-xl p-1 md:flex"
-      aria-label="Primary navigation"
-    >
-      <span
-        data-nav-indicator
-        aria-hidden="true"
-        class="liquid-recess pointer-events-none absolute top-1 left-0 h-[calc(100%-0.5rem)] rounded-lg opacity-0"
-      ></span>
-      {
-        SITE.nav.map((item) => {
-          const active = isActive(item.href);
-          return (
-            <a
-              href={withBase(item.href)}
-              data-nav-item
-              data-active={active ? 'true' : 'false'}
-              data-i18n={navI18nKeys[item.href]}
-              class={`btn-press relative z-10 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 ${
-                active
-                  ? 'text-[var(--text)]'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-              }`}
-              aria-current={active ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
-          );
-        })
-      }
-    </nav>
-
-    <div class="flex items-center gap-2">
+{
+  adminSurface ? (
+    <header class="sticky top-0 z-40 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 sm:px-6">
       <div
-        class="liquid-recess hidden items-center gap-0.5 rounded-xl p-0.5 sm:inline-flex"
-        role="group"
-        aria-label="Select language"
-      >
-        {
-          langs.map((l) => (
-            <button
-              type="button"
-              data-lang-btn={l.code}
-              aria-pressed={l.code === 'en' ? 'true' : 'false'}
-              class={`btn-press rounded-[10px] px-2 py-1 font-mono text-[11px] font-medium transition-colors duration-150 ${
-                l.code === 'en'
-                  ? 'bg-[var(--surface-elevated)] text-[var(--text)] shadow-xs'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-              }`}
-            >
-              {l.label}
-            </button>
-          ))
-        }
-      </div>
+        class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-20 bg-gradient-to-b from-[var(--bg)] via-[var(--bg)]/75 to-transparent"
+        aria-hidden="true"
+      ></div>
 
-      <button
-        type="button"
-        data-theme-toggle
-        class="btn-press liquid-recess inline-flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
-        aria-label="Toggle color theme"
-        title="Toggle light/dark theme"
-      >
-        <svg
-          data-icon-sun
-          class="hidden h-4 w-4 dark:block"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
+      <div class="liquid-chrome relative mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl px-3.5 sm:px-5">
+        <a
+          href={withBase('/')}
+          class="btn-press flex items-center gap-2.5 rounded-xl px-1.5 py-1 font-semibold tracking-tight text-[var(--text)]"
         >
-          <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-        </svg>
-        <svg
-          data-icon-moon
-          class="block h-4 w-4 dark:hidden"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-        </svg>
-      </button>
+          <img
+            src={withBase('/favicon.svg')}
+            alt=""
+            width="28"
+            height="28"
+            class="h-7 w-7 rounded-lg shadow-xs"
+          />
+          <span>{SITE.shortName}</span>
+          <span class="liquid-recess hidden rounded-md px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wide text-[var(--text-muted)] sm:inline-block">
+            Lab
+          </span>
+        </a>
 
-      <button
-        type="button"
-        id="mobile-menu-btn"
-        class="btn-press liquid-recess inline-flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] md:hidden"
-        aria-expanded="false"
-        aria-controls="mobile-nav"
-        aria-label="Open navigation menu"
-      >
-        <svg
-          class="h-4 w-4"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          aria-hidden="true"
+        <nav
+          data-nav-track
+          class="relative hidden items-center gap-1 rounded-xl p-1 md:flex"
+          aria-label="Primary navigation"
         >
-          <path d="M4 7h16M4 12h16M4 17h16"></path>
-        </svg>
-      </button>
-    </div>
+          <span
+            data-nav-indicator
+            aria-hidden="true"
+            class="liquid-recess pointer-events-none absolute top-1 left-0 h-[calc(100%-0.5rem)] rounded-lg opacity-0"
+          ></span>
+          {
+            SITE.nav.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <a
+                  href={withBase(item.href)}
+                  data-nav-item
+                  data-active={active ? 'true' : 'false'}
+                  data-i18n={navI18nKeys[item.href]}
+                  class={`btn-press relative z-10 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 ${
+                    active ? 'text-[var(--text)]' : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+              );
+            })
+          }
+        </nav>
 
-    <nav
-      id="mobile-nav"
-      data-open="false"
-      aria-hidden="true"
-      class="mobile-sheet liquid-chrome absolute top-[calc(100%+0.5rem)] right-0 left-0 rounded-2xl p-2 md:hidden"
-      aria-label="Mobile navigation"
-    >
-      <div class="flex flex-col gap-1">
-        {
-          SITE.nav.map((item) => {
-            const active = isActive(item.href);
-            return (
-              <a
-                href={withBase(item.href)}
-                class={`btn-press flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium ${
-                  active
-                    ? 'liquid-recess text-[var(--text)]'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-                }`}
-                aria-current={active ? 'page' : undefined}
-              >
-                <span data-i18n={navI18nKeys[item.href]}>{item.label}</span>
-                {active && (
-                  <span
-                    class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"
-                    aria-hidden="true"
-                  ></span>
-                )}
-              </a>
-            );
-          })
-        }
-
-        <div
-          class="mt-1 flex items-center justify-between border-t border-[var(--border)] px-2 pt-2 pb-1 sm:hidden"
-        >
-          <span class="font-mono text-xs text-[var(--text-muted)]">Lang</span>
-          <div class="liquid-recess inline-flex items-center gap-0.5 rounded-xl p-0.5" role="group" aria-label="Select language">
+        <div class="flex items-center gap-2">
+          <div
+            class="liquid-recess hidden items-center gap-0.5 rounded-xl p-0.5 sm:inline-flex"
+            role="group"
+            aria-label="Select language"
+          >
             {
               langs.map((l) => (
                 <button
                   type="button"
                   data-lang-btn={l.code}
                   aria-pressed={l.code === 'en' ? 'true' : 'false'}
-                  class={`btn-press rounded-[10px] px-2.5 py-1 font-mono text-xs font-medium transition-colors duration-150 ${
+                  class={`btn-press rounded-[10px] px-2 py-1 font-mono text-[11px] font-medium transition-colors duration-150 ${
                     l.code === 'en'
                       ? 'bg-[var(--surface-elevated)] text-[var(--text)] shadow-xs'
                       : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -228,22 +115,247 @@ const langs = [
               ))
             }
           </div>
+
+          <button
+            type="button"
+            data-theme-toggle
+            class="btn-press liquid-recess inline-flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+            aria-label="Toggle color theme"
+            title="Toggle light/dark theme"
+          >
+            <svg data-icon-sun class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg data-icon-moon class="block h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            class="btn-press liquid-recess inline-flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] md:hidden"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+            aria-label="Open navigation menu"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16"></path>
+            </svg>
+          </button>
         </div>
+
+        <nav
+          id="mobile-nav"
+          data-open="false"
+          aria-hidden="true"
+          class="mobile-sheet liquid-chrome absolute top-[calc(100%+0.5rem)] right-0 left-0 rounded-2xl p-2 md:hidden"
+          aria-label="Mobile navigation"
+        >
+          <div class="flex flex-col gap-1">
+            {
+              SITE.nav.map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <a
+                    href={withBase(item.href)}
+                    class={`btn-press flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium ${
+                      active ? 'liquid-recess text-[var(--text)]' : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                    }`}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    <span data-i18n={navI18nKeys[item.href]}>{item.label}</span>
+                    {active && <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>}
+                  </a>
+                );
+              })
+            }
+          </div>
+        </nav>
       </div>
-    </nav>
-  </div>
-</header>
+    </header>
+  ) : (
+    <header class="paper-header sticky top-0 z-40 pt-[env(safe-area-inset-top)]">
+      <div class="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <a
+          href={withBase('/')}
+          class="btn-press flex items-baseline gap-2.5 text-[var(--text)]"
+        >
+          <span class="text-xl font-extrabold tracking-[-0.04em]">{SITE.shortName}</span>
+          <span
+            data-i18n="header-bracket"
+            class="hidden font-mono text-[11px] font-medium text-[var(--text-muted)] lg:inline-block"
+          >
+            [ Independent Collective ]
+          </span>
+        </a>
+
+        <nav
+          class="hidden items-center gap-7 md:flex"
+          aria-label="Primary navigation"
+        >
+          {
+            paperNav.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <a
+                  href={withBase(item.href)}
+                  class={`btn-press relative py-1 text-sm transition-colors duration-150 ${
+                    active
+                      ? 'font-semibold text-[var(--text)]'
+                      : 'font-medium text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  <span data-i18n={navI18nKeys[item.href]}>{item.label}</span>
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      class="absolute right-0 -bottom-1 left-0 flex flex-col items-center"
+                    >
+                      <span class="h-[1.5px] w-full bg-[var(--text)]"></span>
+                      <span class="-mt-[3px] h-1.5 w-1.5 rounded-full bg-[var(--accent)]"></span>
+                    </span>
+                  )}
+                </a>
+              );
+            })
+          }
+        </nav>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <div
+            class="hidden items-center gap-1 font-mono text-xs sm:inline-flex"
+            role="group"
+            aria-label="Select language"
+          >
+            {
+              langs.map((l, idx) => (
+                <>
+                  {idx > 0 && <span class="text-[var(--border-strong)]" aria-hidden="true">·</span>}
+                  <button
+                    type="button"
+                    data-lang-btn={l.code}
+                    aria-pressed={l.code === 'en' ? 'true' : 'false'}
+                    class={`btn-press rounded-md px-1 py-0.5 transition-colors duration-150 ${
+                      l.code === 'en'
+                        ? 'font-bold text-[var(--text)]'
+                        : 'font-medium text-[var(--text-muted)] hover:text-[var(--text)]'
+                    }`}
+                  >
+                    {l.label}
+                  </button>
+                </>
+              ))
+            }
+          </div>
+
+          <button
+            type="button"
+            data-theme-toggle
+            class="btn-press inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-solid)] text-[var(--text-muted)] hover:text-[var(--text)]"
+            aria-label="Toggle color theme"
+            title="Toggle light/dark theme"
+          >
+            <svg data-icon-sun class="hidden h-3.5 w-3.5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg data-icon-moon class="block h-3.5 w-3.5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+
+          <a
+            href={withBase('/contact/')}
+            data-i18n="header-connect"
+            class="btn-press btn-ink hidden items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold sm:inline-flex"
+          >
+            <span>Connect →</span>
+          </a>
+
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            class="btn-press inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-solid)] text-[var(--text)] md:hidden"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+            aria-label="Open navigation menu"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16"></path>
+            </svg>
+          </button>
+        </div>
+
+        <nav
+          id="mobile-nav"
+          data-open="false"
+          aria-hidden="true"
+          class="mobile-sheet paper-card absolute top-[calc(100%+0.5rem)] right-4 left-4 rounded-2xl p-2 md:hidden"
+          aria-label="Mobile navigation"
+        >
+          <div class="flex flex-col gap-1">
+            {
+              [...paperNav, { label: 'Connect', href: '/contact/' }].map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <a
+                    href={withBase(item.href)}
+                    class={`btn-press flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium ${
+                      active ? 'paper-recess text-[var(--text)]' : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                    }`}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    <span data-i18n={navI18nKeys[item.href]}>{item.label}</span>
+                    {active && <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>}
+                  </a>
+                );
+              })
+            }
+
+            <div class="mt-1 flex items-center justify-between border-t border-[var(--border)] px-3 pt-2 pb-1 sm:hidden">
+              <span class="font-mono text-xs text-[var(--text-muted)]">Lang</span>
+              <div class="flex items-center gap-2 font-mono text-xs" role="group" aria-label="Select language">
+                {
+                  langs.map((l) => (
+                    <button
+                      type="button"
+                      data-lang-btn={l.code}
+                      aria-pressed={l.code === 'en' ? 'true' : 'false'}
+                      class={`btn-press rounded-md px-2 py-0.5 ${
+                        l.code === 'en' ? 'font-bold text-[var(--text)]' : 'text-[var(--text-muted)]'
+                      }`}
+                    >
+                      {l.label}
+                    </button>
+                  ))
+                }
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+  )
+}
 
 <script>
   const themeBtn = document.querySelector('[data-theme-toggle]');
   themeBtn?.addEventListener('click', () => {
+    const isLiquid = document.documentElement.dataset.surface === 'liquid';
     const isDark = document.documentElement.classList.toggle('dark');
+    const storageKey = isLiquid ? 'devcom-theme' : 'devcom-theme-v2';
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', isDark ? '#07090e' : '#f3f5f9');
+      meta.setAttribute(
+        'content',
+        isLiquid ? (isDark ? '#07090e' : '#f3f5f9') : isDark ? '#111215' : '#f6f5f1'
+      );
     }
     try {
-      localStorage.setItem('devcom-theme', isDark ? 'dark' : 'light');
+      localStorage.setItem(storageKey, isDark ? 'dark' : 'light');
     } catch {
       // Ignore storage failures in restricted contexts.
     }
@@ -280,7 +392,6 @@ const langs = [
     }
   });
 
-  // Sliding Liquid Glass indicator inside primary nav (exact width + translate3d)
   const navTrack = document.querySelector<HTMLElement>('[data-nav-track]');
   const navIndicator = document.querySelector<HTMLElement>('[data-nav-indicator]');
   const navItems = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-item]'));

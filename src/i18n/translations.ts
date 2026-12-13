@@ -4,10 +4,13 @@ export const SUPPORTED_LANGS: Lang[] = ['en', 'ru', 'tr'];
 
 export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
   ru: {
+    'nav-home': 'Главная',
     'nav-projects': 'Проекты',
     'nav-members': 'Участники',
     'nav-updates': 'Обновления',
     'nav-contact': 'Контакты',
+    'header-bracket': '[ Независимый коллектив ]',
+    'header-connect': 'Связаться →',
     'skip-content': 'Перейти к содержимому',
 
     'footer-explore': 'Разделы',
@@ -18,12 +21,30 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
     'footer-note':
       'Создано независимыми разработчиками и создателями игр — каждый участник сохраняет 100% прав на свои проекты и стартапы.',
 
+    'hero-badge': 'Независимый коллектив',
+    'hero-title-prefix': 'Создаём',
+    'hero-title-italic': 'вне',
+    'hero-title-suffix': 'шаблонов',
     'hero-tagline':
       'Независимое объединение разработчиков и создателей игр: мы делаем приложения, игры и веб-платформы.',
     'hero-cta-projects': 'Смотреть проекты →',
-    'hero-cta-contact': 'Сотрудничество и контакты',
+    'hero-cta-contact': 'Присоединиться ↗',
+    'stat-members': 'участник',
+    'stat-active-projects': 'активных проектов',
+    'stat-collective': 'коллектив',
+    'stat-core-members': 'участник в команде',
+    'stat-ideas': 'идей впереди',
+    'about-eyebrow': 'О нас',
+    'about-title': 'Больше, чем команда.',
+    'about-italic': 'Коллектив.',
+    'about-cta': 'Подробнее о нас →',
+    'craft-gamedev': 'Геймдев',
+    'craft-3d': '3D и инструменты',
+    'craft-lang': 'Языковые технологии',
+    'craft-web': 'Веб-разработка',
+    'cta-join-dashed': 'Вступить в коллектив →',
     'sec-selected': 'Избранное',
-    'sec-featured-projects': 'Ключевые проекты',
+    'sec-featured-projects': 'Избранные проекты',
     'sec-view-all-projects': 'Смотреть все проекты →',
     'sec-from-lab': 'Из лаборатории',
     'sec-latest-update': 'Последний девлог',
@@ -37,6 +58,8 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
     'cta-contact-btn': 'Связаться',
 
     'projects-eyebrow': 'Архив портфолио',
+    'projects-title-prefix': 'Проекты и',
+    'projects-title-accent': 'релизы',
     'projects-title': 'Проекты и релизы',
     'projects-subtitle':
       'Фильтруйте по направлению или формату владения. Личные приложения, игры и стартапы полностью принадлежат их авторам.',
@@ -77,6 +100,8 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
     'project-link-video': 'Видео',
 
     'members-eyebrow': 'Участники',
+    'members-title-prefix': 'Познакомьтесь с',
+    'members-title-accent': 'командой',
     'members-title': 'Познакомьтесь с командой',
     'members-subtitle':
       'Независимые разработчики и создатели игр. Откройте профиль любого участника, чтобы увидеть подробную биографию и проекты.',
@@ -95,6 +120,8 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
     'member-joined': 'В команде с',
 
     'updates-eyebrow': 'Архив девлогов',
+    'updates-title-prefix': 'Обновления и',
+    'updates-title-accent': 'девлоги',
     'updates-title': 'Обновления и девлоги',
     'updates-subtitle': 'Короткие заметки о разработке, постмортемы и анонсы релизов.',
     'updates-all': 'Все записи',
@@ -115,6 +142,8 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
     'share-copied': 'Скопировано',
 
     'contact-eyebrow': 'Связь',
+    'contact-title-prefix': 'Связаться с',
+    'contact-title-accent': 'нами',
     'contact-title': 'Связаться с нами',
     'contact-subtitle-prefix': 'Свяжитесь через наш репозиторий GitHub или напрямую с участниками на странице',
     'contact-subtitle-link': 'Участники',
@@ -134,6 +163,8 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
     'contact-aud-3-body':
       'Создаёте свои игры, приложения или инструменты и ищете спокойное сообщество для обмена опытом? Напишите нам.',
 
+    'notfound-title-prefix': 'Страница',
+    'notfound-title-accent': 'не найдена.',
     'notfound-title': 'Страница не найдена.',
     'notfound-body':
       'Возможно, ссылка устарела или в адресе опечатка. Перейдите в один из основных разделов ниже.',
@@ -201,10 +232,13 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
       'Минималистичное архитектурное портфолио, созданное для архитектора Булата Эльмурзаева.',
   },
   tr: {
+    'nav-home': 'Ana Sayfa',
     'nav-projects': 'Projeler',
     'nav-members': 'Üyeler',
     'nav-updates': 'Güncellemeler',
     'nav-contact': 'İletişim',
+    'header-bracket': '[ Bağımsız Kolektif ]',
+    'header-connect': 'İletişim →',
     'skip-content': 'İçeriğe atla',
 
     'footer-explore': 'Keşfet',
@@ -215,10 +249,28 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
     'footer-note':
       'Bağımsız geliştiriciler ve oyun yapımcıları tarafından kuruldu — her üye bireysel projelerinin ve girişimlerinin %100 mülkiyetini elinde tutar.',
 
+    'hero-badge': 'Bağımsız Kolektif',
+    'hero-title-prefix': 'Kalıpların',
+    'hero-title-italic': 'ötesinde',
+    'hero-title-suffix': 'üretiyoruz',
     'hero-tagline':
       'Uygulamalar, oyunlar ve web platformları geliştiren bağımsız geliştirici ve oyun yapımcısı kolektifi.',
     'hero-cta-projects': 'Projeleri İncele →',
-    'hero-cta-contact': 'İş Birliği veya İletişim',
+    'hero-cta-contact': 'Kolektife Katıl ↗',
+    'stat-members': 'üye',
+    'stat-active-projects': 'aktif proje',
+    'stat-collective': 'kolektif',
+    'stat-core-members': 'çekirdek üye',
+    'stat-ideas': 'keşfedilecek fikir',
+    'about-eyebrow': 'Hakkımızda',
+    'about-title': 'Bir ekipten fazlası.',
+    'about-italic': 'Bir kolektif.',
+    'about-cta': 'Bizi yakından tanıyın →',
+    'craft-gamedev': 'Oyun Geliştirme',
+    'craft-3d': '3D ve Araçlar',
+    'craft-lang': 'Dil Teknolojileri',
+    'craft-web': 'Web Geliştirme',
+    'cta-join-dashed': 'Kolektife Katıl →',
     'sec-selected': 'Seçili Çalışmalar',
     'sec-featured-projects': 'Öne Çıkan Projeler',
     'sec-view-all-projects': 'Tüm projeleri gör →',
@@ -234,6 +286,8 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
     'cta-contact-btn': 'İletişime Geç',
 
     'projects-eyebrow': 'Portföy Arşivi',
+    'projects-title-prefix': 'Projeler ve',
+    'projects-title-accent': 'Sürümler',
     'projects-title': 'Projeler ve Sürümler',
     'projects-subtitle':
       'Disipline veya mülkiyete göre filtreleyin. Bireysel uygulamalar, oyunlar ve girişimler %100 yaratıcılarına aittir.',
@@ -274,6 +328,8 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
     'project-link-video': 'Video',
 
     'members-eyebrow': 'Kadro',
+    'members-title-prefix': 'Bağımsız',
+    'members-title-accent': 'Geliştiriciler',
     'members-title': 'Geliştiricilerle Tanışın',
     'members-subtitle':
       'Bağımsız geliştiriciler ve oyun yapımcıları. Tam biyografi, geçmiş ve projeler için herhangi bir profili açın.',
@@ -292,6 +348,8 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
     'member-joined': 'Katılım yılı',
 
     'updates-eyebrow': 'Günlük Arşivi',
+    'updates-title-prefix': 'Güncellemeler ve',
+    'updates-title-accent': 'Günlükler',
     'updates-title': 'Güncellemeler ve Günlükler',
     'updates-subtitle': 'Kalıcı bağlantılarla yayınlanan kısa geliştirme notları, incelemeler ve duyurular.',
     'updates-all': 'Tüm Güncellemeler',
@@ -312,6 +370,8 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
     'share-copied': 'Kopyalandı',
 
     'contact-eyebrow': 'İletişim',
+    'contact-title-prefix': 'İletişime',
+    'contact-title-accent': 'Geçin',
     'contact-title': 'İletişime Geçin',
     'contact-subtitle-prefix': 'GitHub depomuz üzerinden ulaşın veya doğrudan geliştiricilerle bağlantı kurun:',
     'contact-subtitle-link': 'Üyeler sayfası',
@@ -331,6 +391,8 @@ export const TRANSLATIONS: Record<Exclude<Lang, 'en'>, Record<string, string>> =
     'contact-aud-3-body':
       'Kendi oyunlarınızı, uygulamalarınızı veya araçlarınızı geliştiriyor ve geri bildirim paylaşabileceğiniz samimi bir topluluk mu arıyorsunuz? Merhaba deyin.',
 
+    'notfound-title-prefix': 'Bu sayfa',
+    'notfound-title-accent': 'bulunamadı.',
     'notfound-title': 'Bu sayfa bulunamadı.',
     'notfound-body':
       'Bağlantı taşınmış veya hatalı yazılmış olabilir. Aşağıdaki ana bölümlere dönebilirsiniz.',
