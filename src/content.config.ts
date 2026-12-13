@@ -22,6 +22,7 @@ const members = defineCollection({
         )
         .default([]),
       avatar: image().optional(),
+      avatarAlt: z.string().optional(),
       joinedYear: z.number().int(),
       order: z.number().int().default(99),
       education: z

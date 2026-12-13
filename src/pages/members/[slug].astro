@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/projects/ProjectCard.astro';
@@ -69,8 +70,18 @@ const hasDetailsSidebar =
     <header class="paper-card hero-stagger rounded-3xl p-6 sm:p-8">
       <div style="--delay: 0ms" class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
         <div class="flex items-center gap-4">
-          <div class="paper-recess flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl font-mono text-lg font-bold text-[var(--accent)]">
-            {initials}
+          <div class="paper-recess flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl font-mono text-lg font-bold text-[var(--accent)]">
+            {data.avatar ? (
+              <Image
+                src={data.avatar}
+                alt={data.avatarAlt ?? data.name}
+                width={160}
+                height={160}
+                class="h-full w-full object-cover"
+              />
+            ) : (
+              initials
+            )}
           </div>
           <div class="min-w-0 space-y-1">
             <div class="flex flex-wrap items-center gap-2.5">

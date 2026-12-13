@@ -54,7 +54,7 @@ const craftCards = [
 
 <BaseLayout
   title="Members"
-  description="Meet the independent developers, game makers, and builders in DevCom."
+  description="Meet the independent developers, game makers, and builders in Offscript."
 >
   <section class="mx-auto max-w-6xl px-4 pt-10 pb-8 sm:px-6">
     <div class="hero-stagger max-w-3xl space-y-3">
@@ -100,8 +100,18 @@ const craftCards = [
             >
               <div class="space-y-3.5">
                 <div class="flex items-center gap-3.5">
-                  <div class="paper-recess flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-mono text-sm font-bold text-[var(--accent)]">
-                    {initials}
+                  <div class="paper-recess flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl font-mono text-sm font-bold text-[var(--accent)]">
+                    {data.avatar ? (
+                      <Image
+                        src={data.avatar}
+                        alt={data.avatarAlt ?? data.name}
+                        width={96}
+                        height={96}
+                        class="h-full w-full object-cover"
+                      />
+                    ) : (
+                      initials
+                    )}
                   </div>
                   <div class="min-w-0">
                     <h2 class="truncate text-lg font-extrabold tracking-tight text-[var(--text)]">

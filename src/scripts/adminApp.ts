@@ -37,6 +37,9 @@ interface MemberRecord {
   bio: string;
   story: string[];
   hobbies: HobbyItem[];
+  avatar?: string;
+  avatarPreviewUrl?: string;
+  avatarAlt?: string;
   joinedYear: number;
   order: number;
   education: EducationItem[];
@@ -244,9 +247,10 @@ async function processImageFile(
   });
 
   try {
+    const isGif = file.type === 'image/gif' || file.name.toLowerCase().endsWith('.gif');
     const maxSide = Math.max(img.naturalWidth, img.naturalHeight);
     const needsResize = maxSide > maxDim;
-    const needsCompress = needsResize || file.size > 650_000;
+    const needsCompress = !isGif && (needsResize || file.size > 180_000);
 
     if (!needsCompress) {
       const base64 = await blobToBase64(file);
@@ -265,15 +269,27 @@ async function processImageFile(
     if (!ctx) throw new Error('Canvas 2D context unavailable');
     ctx.drawImage(img, 0, 0, w, h);
 
-    const outMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-    const outExt = outMime === 'image/png' ? 'png' : 'jpg';
-    const outBlob = await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob(
-        (b) => (b ? resolve(b) : reject(new Error('Image compression failed'))),
-        outMime,
-        outMime === 'image/jpeg' ? 0.88 : undefined
-      )
-    );
+    // Prefer compact WebP (~75-90% smaller than PNG), falling back to JPEG if unsupported
+    const tryEncode = (mime: string, quality: number) =>
+      new Promise<Blob | null>((resolve) => canvas.toBlob((b) => resolve(b), mime, quality));
+
+    let outBlob = await tryEncode('image/webp', 0.82);
+    let outMime = 'image/webp';
+    let outExt = 'webp';
+    if (!outBlob || outBlob.type !== 'image/webp') {
+      outBlob = await tryEncode('image/jpeg', 0.84);
+      outMime = 'image/jpeg';
+      outExt = 'jpg';
+    }
+    if (!outBlob) throw new Error('Image compression failed');
+
+    if (!needsResize && outBlob.size >= file.size) {
+      const base64 = await blobToBase64(file);
+      const rawExt = (file.name.split('.').pop() || 'png').toLowerCase();
+      const ext = ['png', 'jpg', 'jpeg', 'webp'].includes(rawExt) ? rawExt : 'png';
+      return { base64, mime: file.type || `image/${ext}`, ext, size: file.size, objectUrl: url };
+    }
+
     URL.revokeObjectURL(url);
     const outUrl = URL.createObjectURL(outBlob);
     const base64 = await blobToBase64(outBlob);
@@ -284,7 +300,7 @@ async function processImageFile(
   }
 }
 
-function resolveAssetRepoPath(relativePath: string, contentDir: 'projects' | 'updates'): string {
+function resolveAssetRepoPath(relativePath: string, contentDir: 'members' | 'projects' | 'updates'): string {
   if (relativePath.startsWith('../../assets/')) {
     return `src/${relativePath.slice(6)}`;
   }
@@ -294,7 +310,7 @@ function resolveAssetRepoPath(relativePath: string, contentDir: 'projects' | 'up
 function getPreviewUrl(
   relativePath: string | undefined,
   fallbackUrl: string | undefined,
-  contentDir: 'projects' | 'updates'
+  contentDir: 'members' | 'projects' | 'updates'
 ): string {
   if (!relativePath) return '';
   const repoPath = resolveAssetRepoPath(relativePath, contentDir);
@@ -437,6 +453,8 @@ function normalizeMember(slug: string, raw: Record<string, YamlValue>): MemberRe
           description: String((h as Record<string, unknown>).description ?? ''),
         }))
       : [],
+    avatar: raw.avatar ? String(raw.avatar) : '',
+    avatarAlt: raw.avatarAlt ? String(raw.avatarAlt) : '',
     joinedYear: Number(raw.joinedYear ?? new Date().getFullYear()),
     order: Number(raw.order ?? 99),
     education: Array.isArray(raw.education)
@@ -723,6 +741,15 @@ function renderMemberEditor() {
     return;
   }
 
+  const avatarUrl = getPreviewUrl(m.avatar, m.avatarPreviewUrl, 'members');
+  const mInitials = m.name
+    .split(' ')
+    .map((part) => part[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join('')
+    .toUpperCase() || '?';
+
   root.innerHTML = `
     <div class="space-y-5">
       <div class="liquid-glass flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5">
@@ -733,6 +760,26 @@ function renderMemberEditor() {
         <button type="button" id="delete-member-btn" class="btn-press rounded-full border border-red-500/35 bg-red-500/10 px-4 py-1.5 text-xs font-medium text-red-600 dark:text-red-300">
           Delete Member
         </button>
+      </div>
+
+      <div class="liquid-glass space-y-4 rounded-3xl p-5 sm:p-6">
+        <h3 class="text-sm font-semibold text-[var(--text)]">Profile Picture (Optional)</h3>
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="liquid-recess flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl font-mono text-base font-bold text-[var(--accent)]">
+            ${avatarUrl ? `<img src="${esc(avatarUrl)}" alt="${esc(m.avatarAlt || m.name)}" class="h-full w-full object-cover" />` : mInitials}
+          </div>
+          <div class="min-w-0 flex-1 space-y-2">
+            <input id="m-avatar-file" type="file" accept="image/*" hidden />
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="m-avatar-upload" class="btn-press liquid-recess rounded-full px-4 py-1.5 text-xs font-medium text-[var(--text)]">
+                ${avatarUrl ? 'Replace Photo' : 'Upload Photo'}
+              </button>
+              ${avatarUrl ? `<button type="button" id="m-avatar-remove" class="btn-press rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs text-red-500">Remove</button>` : ''}
+              <span class="font-mono text-[11px] text-[var(--text-muted)]">Auto-compressed (max 512px WebP)</span>
+            </div>
+            <input data-m="avatarAlt" type="text" placeholder="Photo alt text (optional, defaults to name)" value="${esc(m.avatarAlt ?? '')}" class="${INPUT_CLS} text-xs" />
+          </div>
+        </div>
       </div>
 
       <div class="liquid-glass space-y-4 rounded-3xl p-5 sm:p-6">
@@ -1014,6 +1061,46 @@ function renderMemberEditor() {
     m.hobbies.push({ title: '', description: '' });
     markDirty();
     renderSubLists();
+  });
+
+  $('m-avatar-upload')!.addEventListener('click', () => $<HTMLInputElement>('m-avatar-file')!.click());
+  $<HTMLInputElement>('m-avatar-file')!.addEventListener('change', async (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    try {
+      const processed = await processImageFile(file, 512);
+      const repoPath = `src/assets/members/${m.slug || 'member'}-avatar.${processed.ext}`;
+      if (m.avatar && m.avatar.startsWith('../../assets/members/')) {
+        const oldPath = resolveAssetRepoPath(m.avatar, 'members');
+        if (oldPath !== repoPath) state.deletedFiles.add(oldPath);
+      }
+      state.pendingUploads.set(repoPath, {
+        base64: processed.base64,
+        mime: processed.mime,
+        size: processed.size,
+        objectUrl: processed.objectUrl,
+      });
+      m.avatar = `../../assets/members/${repoPath.split('/').pop()}`;
+      m.avatarPreviewUrl = processed.objectUrl;
+      if (!m.avatarAlt) m.avatarAlt = m.name || 'Member photo';
+      markDirty();
+      setBanner(`Avatar compressed and staged (${(processed.size / 1024).toFixed(0)} KB).`, 'success');
+      renderMemberEditor();
+    } catch (err) {
+      setBanner((err as Error).message, 'error');
+    }
+  });
+  $('m-avatar-remove')?.addEventListener('click', () => {
+    if (m.avatar && m.avatar.startsWith('../../assets/members/')) {
+      const repoPath = resolveAssetRepoPath(m.avatar, 'members');
+      state.pendingUploads.delete(repoPath);
+      state.deletedFiles.add(repoPath);
+    }
+    m.avatar = '';
+    m.avatarPreviewUrl = '';
+    m.avatarAlt = '';
+    markDirty();
+    renderMemberEditor();
   });
 
   $('delete-member-btn')!.addEventListener('click', () => {
@@ -2130,6 +2217,8 @@ async function pushToGitHub() {
         bio: m.bio,
         story: m.story.filter(Boolean),
         hobbies: m.hobbies.filter((h) => h.title || h.description) as unknown as YamlValue[],
+        avatar: m.avatar || undefined,
+        avatarAlt: m.avatar && m.avatarAlt ? m.avatarAlt : undefined,
         joinedYear: m.joinedYear,
         order: m.order,
         education: m.education.filter((e) => e.degree || e.institution) as unknown as YamlValue[],
@@ -2225,7 +2314,7 @@ async function pushToGitHub() {
     const newCommit = await ghRequest('/git/commits', {
       method: 'POST',
       body: JSON.stringify({
-        message: `Update content via DevCom Admin (${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC)`,
+        message: `Update content via Offscript Admin (${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC)`,
         tree: newTree.sha,
         parents: [headSha],
       }),
@@ -2369,8 +2458,8 @@ function bindEvents() {
       name: 'New Member',
       role: 'Developer',
       focusAreas: ['Web'],
-      bio: 'Independent builder at DevCom.',
-      shortBio: 'Independent builder at DevCom.',
+      bio: 'Independent builder at Offscript.',
+      shortBio: 'Independent builder at Offscript.',
       story: [],
       hobbies: [],
       joinedYear: new Date().getFullYear(),

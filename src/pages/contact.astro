@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../config/site';
@@ -34,7 +35,7 @@ const audiences = [
 
 <BaseLayout
   title="Contact"
-  description="Get in touch with DevCom builders for conference showcases, external collaborations, or project inquiries."
+  description="Get in touch with Offscript builders for conference showcases, external collaborations, or project inquiries."
 >
   <section class="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:px-6">
     <div class="hero-stagger max-w-2xl space-y-3">
@@ -110,21 +111,42 @@ const audiences = [
 
         <ul class="space-y-2.5">
           {
-            sortedMembers.map((member) => (
+            sortedMembers.map((member) => {
+              const initials = member.data.name
+                .split(' ')
+                .map((part) => part[0])
+                .slice(0, 2)
+                .join('');
+              return (
               <li class="paper-recess flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
-                <div class="min-w-0">
-                  <a
-                    href={withBase(`/members/${member.id}/`)}
-                    class="text-sm font-semibold text-[var(--text)] transition-colors hover:text-[var(--accent)]"
-                  >
-                    {member.data.name}
-                  </a>
-                  <p
-                    data-i18n={`member.${member.id}.role`}
-                    class="truncate text-xs text-[var(--text-muted)]"
-                  >
-                    {member.data.role}
-                  </p>
+                <div class="flex min-w-0 items-center gap-3">
+                  <div class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--surface-solid)] font-mono text-xs font-bold text-[var(--accent)]">
+                    {member.data.avatar ? (
+                      <Image
+                        src={member.data.avatar}
+                        alt={member.data.avatarAlt ?? member.data.name}
+                        width={72}
+                        height={72}
+                        class="h-full w-full object-cover"
+                      />
+                    ) : (
+                      initials
+                    )}
+                  </div>
+                  <div class="min-w-0">
+                    <a
+                      href={withBase(`/members/${member.id}/`)}
+                      class="text-sm font-semibold text-[var(--text)] transition-colors hover:text-[var(--accent)]"
+                    >
+                      {member.data.name}
+                    </a>
+                    <p
+                      data-i18n={`member.${member.id}.role`}
+                      class="truncate text-xs text-[var(--text-muted)]"
+                    >
+                      {member.data.role}
+                    </p>
+                  </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   {member.data.links.github && (
@@ -157,7 +179,8 @@ const audiences = [
                   )}
                 </div>
               </li>
-            ))
+              );
+            })
           }
         </ul>
       </div>
