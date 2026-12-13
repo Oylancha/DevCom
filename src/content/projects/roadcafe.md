@@ -31,6 +31,8 @@ techStack:
 members:
   - member: "islam-elmurzaev"
     role: "Developer & Project Co-Creator"
+  - member: "alina-nabiullina"
+    role: "Game Developer, 3D/UI Designer & Project Co-Creator"
 externalCollaborators:
   - name: "Emre Özdemir"
     role: "Team Collaborator & Development"
