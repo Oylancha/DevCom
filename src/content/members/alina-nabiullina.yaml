@@ -1,0 +1,36 @@
+name: "Alina Nabiullina"
+handle: "Nyctasha228"
+role: "Game Developer, 3D & UI/UX Designer"
+location: "Istanbul, Turkey"
+focusAreas:
+  - "Game Development"
+  - "3D Modeling"
+  - "UI/UX Design"
+  - "Game Design"
+shortBio: "Game developer, 3D artist, and UI/UX designer. Building stylized low-poly worlds and simulation games in Godot"
+bio: "Game Developer, 3D Artist, and Computer Engineer bridging software architecture with high-impact visual design. I build full-cycle 3D games and interactive experiences—from core gameplay systems and responsive UI/UX in Godot 4 and Figma to both detailed high-poly and optimized low-poly assets, environments, and lighting in Blender"
+story:
+  - "In game development, I thrive on owning the full pipeline: designing core mechanics and game economies, crafting sharp UI/UX in Figma, creating both high-poly and game-ready low-poly 3D assets in Blender, and building atmospheric lighting and gameplay in Godot 4. Whether collaborating on simulation titles like Road Cafe and Bites&Bytes or architecting dark, atmospheric 3D narrative projects, I obsess over every layer—from exact color palettes to underlying code structure"
+joinedYear: 2026
+order: 2
+education:
+  - degree: "Bachelor"
+    institution: "Istanbul Beykent University"
+    period: "2022-2027"
+languages:
+  - name: "Russian"
+    level: "Native"
+  - name: "English"
+    level: "C1"
+  - name: "Turkish"
+    level: "A2"
+techStack:
+  - "Godot 4"
+  - "GDScript"
+  - "C#"
+  - "Blender"
+  - "Figma"
+links:
+  github: "https://github.com/Nyctasha228"
+  email: "alina.nabiullina.r@gmail.com"
+  linkedin: "https://www.linkedin.com/in/alina-nabiullina-0708453b8/"
