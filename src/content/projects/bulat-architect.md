@@ -4,11 +4,19 @@ tagline: "Minimal architectural portfolio website crafted to present private res
 category: "web-ai"
 ownership: "member"
 ownershipNote: "Designed and built by Islam Elmurzaev as a personal portfolio site for architect Bulat Elmurzaev."
-status: "shipped"
-year: 2025
-featured: false
-coverImage: "../../assets/projects/bulat-cover.png"
+status: "active"
+year: 2026
+featured: true
+featuredOrder: 2
+coverImage: "../../assets/projects/bulat-architect-cover-mxm7c25n.png"
 coverAlt: "Bulat Architect monochrome architectural portfolio hero section"
+gallery:
+  - type: "image"
+    src: "../../assets/projects/bulat-architect-gal-mxm7ffb4-wk3.png"
+    alt: "Bulat Architect project's description part"
+  - type: "image"
+    src: "../../assets/projects/bulat-architect-gal-mxm7fv3l-xz5.png"
+    alt: "Bulat Architect project's gallery part"
 techStack:
   - "HTML"
   - "CSS"

@@ -4,10 +4,9 @@ tagline: "Crowdsourced Chechen literary translation platform with bilingual read
 category: "web-ai"
 ownership: "member"
 ownershipNote: "100% independently owned and engineered by Islam Elmurzaev."
-status: "active"
+status: "in-development"
 year: 2026
-featured: true
-featuredOrder: 1
+featured: false
 coverImage: "../../assets/projects/noxciyn-cover.png"
 coverAlt: "NoxčiynŽajničuö public library interface showcasing Chechen literary translation platform"
 gallery:

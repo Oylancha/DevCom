@@ -1,11 +1,11 @@
 ---
-title: "Launching the DevCom Website"
-description: "DevCom goes live with an Apple Liquid Glass interface, EN/RU/TR support, dedicated builder pages, and our initial five projects."
+title: "Launching the Offscript Website"
+description: "Offscript goes live with an Apple Liquid Glass interface, EN/RU/TR support, dedicated builder pages, and our initial five projects."
 publishedAt: 2026-12-06
 type: "launch"
 authors:
   - "islam-elmurzaev"
-relatedProject: "noxciyn-zajnicuo"
+  - "alina-nabiullina"
 tags:
   - "launch"
   - "astro"
@@ -13,7 +13,7 @@ tags:
 draft: false
 ---
 
-The **DevCom** site is live on GitHub Pages. It brings together member profiles, project breakdowns, and build updates in one fast static Astro site.
+The **Offscript** site is live on GitHub Pages. It brings together member profiles, project breakdowns, and build updates in one fast static Astro site.
 
 ### What's Included at Launch
 
