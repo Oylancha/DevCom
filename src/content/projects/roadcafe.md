@@ -2,10 +2,10 @@
 title: "RoadCafe (Byte & Bite)"
 tagline: "Godot roadside cafe management game featuring dynamic customer orders, raycast kitchen systems, and upgrades."
 category: "games"
-ownership: "member"
+ownership: "collective"
 ownershipNote: "Co-built by Islam Elmurzaev with Applied Project Management teammates Emre Özdemir, Alina Nabiullina, and Shervin Kazemi."
-status: "shipped"
-year: 2025
+status: "in-development"
+year: 2026
 featured: true
 featuredOrder: 3
 coverImage: "../../assets/projects/roadcafe-cover.png"
