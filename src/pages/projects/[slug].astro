@@ -75,6 +75,13 @@ const visualTheme = getProjectVisualTheme(id, data.category);
         <span class="paper-recess rounded-full px-3 py-1 font-mono text-[11px] text-[var(--text-muted)]">
           <span data-i18n={`status-${data.status}`}>{STATUS_LABELS[data.status]}</span> · {data.year}
         </span>
+        {
+          data.version && (
+            <span class="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--accent)]">
+              {data.version}
+            </span>
+          )
+        }
       </div>
 
       <h1
@@ -142,6 +149,48 @@ const visualTheme = getProjectVisualTheme(id, data.category);
         </div>
 
         <MediaGallery items={data.gallery} />
+
+        {
+          data.demoEmbedUrl && (
+            <section class="mt-10 space-y-3" aria-label="Interactive browser demo">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 data-i18n="project-demo-title" class="text-xl font-extrabold tracking-tight text-[var(--text)]">
+                  Interactive Demo
+                </h2>
+                <a
+                  href={data.demoEmbedUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-mono text-xs font-medium text-[var(--accent)] hover:underline"
+                >
+                  Open fullscreen ↗
+                </a>
+              </div>
+              <div
+                data-demo-wrapper
+                data-demo-src={data.demoEmbedUrl}
+                class="paper-card overflow-hidden rounded-3xl"
+              >
+                <div
+                  data-demo-placeholder
+                  class="flex min-h-[260px] flex-col items-center justify-center gap-3 p-8 text-center"
+                >
+                  <p class="font-mono text-xs text-[var(--text-muted)]">
+                    Interactive web build ready to launch in your browser
+                  </p>
+                  <button
+                    type="button"
+                    data-demo-launch
+                    data-i18n="project-demo-launch"
+                    class="btn-press btn-ink rounded-full px-5 py-2.5 text-sm font-semibold"
+                  >
+                    Launch Demo ▶
+                  </button>
+                </div>
+              </div>
+            </section>
+          )
+        }
 
         {
           sortedUpdates.length > 0 && (
@@ -258,7 +307,49 @@ const visualTheme = getProjectVisualTheme(id, data.category);
             }
           </div>
         </div>
+
+        {
+          data.lookingFor.length > 0 && (
+            <div class="paper-card space-y-3 rounded-3xl border-dashed border-[var(--accent-border)] p-5">
+              <h2 data-i18n="project-looking-for" class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+                Looking for Collaborators
+              </h2>
+              <div class="flex flex-wrap gap-1.5">
+                {data.lookingFor.map((role) => (
+                  <span class="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-medium text-[var(--text)]">
+                    {role}
+                  </span>
+                ))}
+              </div>
+              <a
+                href={withBase(`/contact/?topic=collab&project=${encodeURIComponent(id)}`)}
+                data-i18n="project-pitch-in"
+                class="btn-press btn-ink inline-flex items-center rounded-full px-4 py-2 text-xs font-semibold"
+              >
+                Pitch in / Collaborate →
+              </a>
+            </div>
+          )
+        }
       </aside>
     </div>
   </article>
 </BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-demo-wrapper]').forEach((wrapper) => {
+    const btn = wrapper.querySelector<HTMLButtonElement>('[data-demo-launch]');
+    const src = wrapper.dataset.demoSrc;
+    if (!btn || !src) return;
+    btn.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = src;
+      iframe.title = 'Interactive project demo';
+      iframe.className = 'h-[520px] w-full border-0 bg-black';
+      iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock allow-forms');
+      iframe.setAttribute('allow', 'fullscreen; gamepad');
+      wrapper.innerHTML = '';
+      wrapper.appendChild(iframe);
+    });
+  });
+</script>

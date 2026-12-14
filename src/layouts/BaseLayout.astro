@@ -25,11 +25,32 @@ const {
   adminSurface = false,
 } = Astro.props;
 
-const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — Independent Developer & Game Collective`;
+const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — Independent Developer & Game Community`;
 const siteOrigin = Astro.site ?? new URL('https://oylancha.github.io');
 const canonicalUrl = toAbsoluteUrl(Astro.url.pathname, siteOrigin);
 const ogImageUrl = toAbsoluteUrl(ogImage, siteOrigin);
+const homeUrl = toAbsoluteUrl('/', siteOrigin);
 const initialThemeColor = adminSurface ? '#07090e' : '#f6f5f1';
+const structuredData = !noindex
+  ? JSON.stringify([
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: SITE.name,
+        alternateName: `${SITE.name} Community`,
+        url: homeUrl,
+        description: SITE.tagline,
+        sameAs: [SITE.githubOrg],
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: SITE.name,
+        alternateName: `${SITE.name} Community`,
+        url: homeUrl,
+      },
+    ])
+  : '';
 ---
 
 <!doctype html>
@@ -79,6 +100,7 @@ const initialThemeColor = adminSurface ? '#07090e' : '#f6f5f1';
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    {structuredData && <script type="application/ld+json" set:html={structuredData} />}
 
     <script is:inline>
       (() => {
@@ -124,15 +146,55 @@ const initialThemeColor = adminSurface ? '#07090e' : '#f6f5f1';
 
     <Header currentPath={Astro.url.pathname} adminSurface={adminSurface} />
 
-    <main id="main-content" class="flex-1">
+    <main id="main-content" class="relative z-[1] flex-1">
       <slot />
     </main>
 
-    <Footer adminSurface={adminSurface} />
+    <div class="relative z-[1]">
+      <Footer adminSurface={adminSurface} />
+    </div>
+
+    {!adminSurface && (
+      <div
+        id="search-palette"
+        data-open="false"
+        data-index-url={withBase('/search-index.json')}
+        aria-hidden="true"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search Offscript"
+        class="lightbox-backdrop fixed inset-0 z-50 flex items-start justify-center bg-black/55 px-4 pt-[12vh] backdrop-blur-xs"
+      >
+        <div class="lightbox-panel paper-card w-full max-w-xl overflow-hidden rounded-3xl">
+          <div class="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3.5">
+            <svg class="h-4 w-4 shrink-0 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search projects, members, stack, or updates..."
+              class="w-full bg-transparent text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:outline-none"
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              id="search-close-btn"
+              class="paper-recess rounded-lg px-2 py-1 font-mono text-[10px] text-[var(--text-muted)] hover:text-[var(--text)]"
+            >
+              ESC
+            </button>
+          </div>
+          <div id="search-results" class="max-h-[52dvh] space-y-1 overflow-y-auto p-2.5"></div>
+        </div>
+      </div>
+    )}
 
     <script>
       import { TRANSLATIONS, type Lang } from '../i18n/translations';
       import { SITE } from '../config/site';
+      import { filterSearchItems, type SearchItem } from '../lib/search';
 
       function getInitialLang(): Lang {
         try {
@@ -221,6 +283,133 @@ const initialThemeColor = adminSurface ? '#07090e' : '#f6f5f1';
       } else {
         revealEls.forEach((el) => el.setAttribute('data-reveal', 'visible'));
       }
+
+      // Command-K Search Palette
+      const searchDialog = document.getElementById('search-palette');
+      const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
+      const searchResults = document.getElementById('search-results');
+      const searchCloseBtn = document.getElementById('search-close-btn');
+      let cachedIndex: SearchItem[] | null = null;
+      let activeIdx = 0;
+      let currentResults: SearchItem[] = [];
+
+      async function ensureIndex() {
+        if (cachedIndex) return cachedIndex;
+        const url = searchDialog?.dataset.indexUrl;
+        if (!url) return [];
+        try {
+          const res = await fetch(url);
+          cachedIndex = (await res.json()) as SearchItem[];
+        } catch {
+          cachedIndex = [];
+        }
+        return cachedIndex;
+      }
+
+      function renderSearchResults() {
+        if (!searchResults) return;
+        const q = searchInput?.value ?? '';
+        currentResults = filterSearchItems(cachedIndex ?? [], q, 10);
+        if (activeIdx >= currentResults.length) activeIdx = 0;
+
+        searchResults.innerHTML = '';
+        if (currentResults.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'px-3 py-6 text-center text-xs text-[var(--text-muted)]';
+          empty.textContent = cachedIndex ? 'No matching results found.' : 'Loading index...';
+          searchResults.appendChild(empty);
+          return;
+        }
+
+        const typeLabels: Record<SearchItem['type'], string> = {
+          project: 'Project',
+          member: 'Member',
+          update: 'Update',
+        };
+
+        currentResults.forEach((item, idx) => {
+          const a = document.createElement('a');
+          a.href = item.url;
+          a.className = `flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left transition-colors ${
+            idx === activeIdx
+              ? 'bg-[var(--accent-soft)] text-[var(--text)]'
+              : 'text-[var(--text)] hover:bg-[var(--surface-muted)]'
+          }`;
+
+          const left = document.createElement('div');
+          left.className = 'min-w-0';
+          const title = document.createElement('p');
+          title.className = 'truncate text-sm font-semibold';
+          title.textContent = item.title;
+          const sub = document.createElement('p');
+          sub.className = 'truncate text-xs text-[var(--text-muted)]';
+          sub.textContent = item.subtitle;
+          left.append(title, sub);
+
+          const badge = document.createElement('span');
+          badge.className = 'paper-recess shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text-muted)]';
+          badge.textContent = typeLabels[item.type];
+
+          a.append(left, badge);
+          searchResults.appendChild(a);
+        });
+      }
+
+      async function setSearchOpen(open: boolean) {
+        if (!searchDialog) return;
+        searchDialog.dataset.open = String(open);
+        searchDialog.setAttribute('aria-hidden', String(!open));
+        if (open) {
+          renderSearchResults();
+          requestAnimationFrame(() => searchInput?.focus());
+          await ensureIndex();
+          renderSearchResults();
+        }
+      }
+
+      document.querySelectorAll('[data-open-search]').forEach((btn) => {
+        btn.addEventListener('click', () => void setSearchOpen(true));
+      });
+
+      searchCloseBtn?.addEventListener('click', () => void setSearchOpen(false));
+      searchDialog?.addEventListener('click', (e) => {
+        if (e.target === searchDialog) void setSearchOpen(false);
+      });
+
+      searchInput?.addEventListener('input', () => {
+        activeIdx = 0;
+        renderSearchResults();
+      });
+
+      searchInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (currentResults.length > 0) {
+            activeIdx = (activeIdx + 1) % currentResults.length;
+            renderSearchResults();
+          }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (currentResults.length > 0) {
+            activeIdx = (activeIdx - 1 + currentResults.length) % currentResults.length;
+            renderSearchResults();
+          }
+        } else if (e.key === 'Enter' && currentResults[activeIdx]) {
+          e.preventDefault();
+          window.location.href = currentResults[activeIdx].url;
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!searchDialog) return;
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const isOpen = searchDialog.dataset.open === 'true';
+          void setSearchOpen(!isOpen);
+        } else if (e.key === 'Escape' && searchDialog.dataset.open === 'true') {
+          void setSearchOpen(false);
+        }
+      });
     </script>
   </body>
 </html>

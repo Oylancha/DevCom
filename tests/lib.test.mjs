@@ -5,6 +5,7 @@ import path from 'node:path';
 import { withBase, toAbsoluteUrl } from '../src/lib/url.ts';
 import { getReadingTime } from '../src/lib/readingTime.ts';
 import { resolveOrderedProjects } from '../src/lib/projects.ts';
+import { filterSearchItems } from '../src/lib/search.ts';
 import {
   isValidSlug,
   parseMarkdownDocument,
@@ -108,4 +109,16 @@ test('resolveOrderedProjects honors configured order and falls back to featured'
     resolveOrderedProjects(sample, [], 4).map((p) => p.id),
     ['c', 'b']
   );
+});
+
+test('filterSearchItems scores title, tags, and multi-word queries', () => {
+  const index = [
+    { type: 'project', title: 'RoadCafe', subtitle: 'Godot cafe game', tags: ['Godot', 'games', 'Sound Designer'], url: '/projects/roadcafe/' },
+    { type: 'member', title: 'Islam Elmurzaev', subtitle: 'Full-Stack Developer', tags: ['Flutter', 'Godot'], url: '/members/islam-elmurzaev/' },
+    { type: 'update', title: 'Launch Update', subtitle: 'First release post', tags: ['launch'], url: '/updates/launch/' },
+  ];
+  assert.equal(filterSearchItems(index, 'road').length, 1);
+  assert.equal(filterSearchItems(index, 'godot game')[0].title, 'RoadCafe');
+  assert.equal(filterSearchItems(index, 'sound')[0].title, 'RoadCafe');
+  assert.equal(filterSearchItems(index, '').length, 3);
 });

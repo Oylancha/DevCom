@@ -122,10 +122,21 @@ const ownershipOptions = [
         </div>
       </div>
 
-      <div class="flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
-        <span id="projects-count" class="font-mono tabular-nums">
-          {sortedProjects.length} / {sortedProjects.length}
-        </span>
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3 text-xs text-[var(--text-muted)]">
+        <div class="flex flex-wrap items-center gap-3">
+          <span id="projects-count" class="font-mono tabular-nums">
+            {sortedProjects.length} / {sortedProjects.length}
+          </span>
+          <button
+            type="button"
+            id="collab-filter-btn"
+            aria-pressed="false"
+            data-i18n="projects-filter-collab"
+            class="btn-press rounded-full border border-dashed border-[var(--border-strong)] px-3 py-1 font-mono text-[11px] font-medium text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)]"
+          >
+            Open for Collaboration
+          </button>
+        </div>
         <button
           type="button"
           id="reset-filters-btn"
@@ -179,6 +190,7 @@ const ownershipOptions = [
   const emptyEl = document.getElementById('projects-empty');
   const resetBtn = document.getElementById('reset-filters-btn');
   const emptyResetBtn = document.getElementById('empty-reset-btn');
+  const collabBtn = document.getElementById('collab-filter-btn');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const indicatorTransition = reduceMotion
     ? 'opacity 140ms ease'
@@ -187,6 +199,7 @@ const ownershipOptions = [
   const params = new URLSearchParams(window.location.search);
   let activeCategory = params.get('category') || 'all';
   let activeOwnership = params.get('ownership') || 'all';
+  let onlyCollab = params.get('collab') === '1';
 
   function positionSegmentedIndicator(
     indicator: HTMLElement | null,
@@ -231,7 +244,8 @@ const ownershipOptions = [
       const wasHidden = card.classList.contains('hidden');
       const matchCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
       const matchOwnership = activeOwnership === 'all' || card.dataset.ownership === activeOwnership;
-      const show = matchCategory && matchOwnership;
+      const matchCollab = !onlyCollab || card.dataset.lookingFor === 'true';
+      const show = matchCategory && matchOwnership && matchCollab;
       card.classList.toggle('hidden', !show);
       if (show) {
         visibleCount += 1;
@@ -255,8 +269,15 @@ const ownershipOptions = [
       countEl.textContent = `${visibleCount} / ${cards.length}`;
     }
     emptyEl?.classList.toggle('hidden', visibleCount > 0);
-    const hasFilter = activeCategory !== 'all' || activeOwnership !== 'all';
+    const hasFilter = activeCategory !== 'all' || activeOwnership !== 'all' || onlyCollab;
     resetBtn?.classList.toggle('hidden', !hasFilter);
+
+    if (collabBtn) {
+      collabBtn.setAttribute('aria-pressed', String(onlyCollab));
+      collabBtn.classList.toggle('border-[var(--accent)]', onlyCollab);
+      collabBtn.classList.toggle('bg-[var(--accent-soft)]', onlyCollab);
+      collabBtn.classList.toggle('text-[var(--accent)]', onlyCollab);
+    }
 
     syncButtonStyles(catButtons, 'filterCategory', activeCategory, catIndicator, !animateCards);
     syncButtonStyles(ownButtons, 'filterOwnership', activeOwnership, ownIndicator, !animateCards);
@@ -265,6 +286,7 @@ const ownershipOptions = [
       const nextParams = new URLSearchParams();
       if (activeCategory !== 'all') nextParams.set('category', activeCategory);
       if (activeOwnership !== 'all') nextParams.set('ownership', activeOwnership);
+      if (onlyCollab) nextParams.set('collab', '1');
       const query = nextParams.toString();
       const targetUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
       window.history.replaceState(null, '', targetUrl);
@@ -285,9 +307,15 @@ const ownershipOptions = [
     });
   });
 
+  collabBtn?.addEventListener('click', () => {
+    onlyCollab = !onlyCollab;
+    applyFilters(true, true);
+  });
+
   const resetAll = () => {
     activeCategory = 'all';
     activeOwnership = 'all';
+    onlyCollab = false;
     applyFilters(true, true);
   };
 

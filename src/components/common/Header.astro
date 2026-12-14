@@ -212,11 +212,8 @@ const langs = [
                   {active && (
                     <span
                       aria-hidden="true"
-                      class="absolute right-0 -bottom-1 left-0 flex flex-col items-center"
-                    >
-                      <span class="h-[1.5px] w-full bg-[var(--text)]"></span>
-                      <span class="-mt-[3px] h-1.5 w-1.5 rounded-full bg-[var(--accent)]"></span>
-                    </span>
+                      class="absolute right-0 -bottom-1 left-0 h-[1.5px] bg-[var(--text)]"
+                    ></span>
                   )}
                 </a>
               );
@@ -224,7 +221,21 @@ const langs = [
           }
         </nav>
 
-        <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <button
+            type="button"
+            data-open-search
+            class="btn-press inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-solid)] px-2.5 text-xs text-[var(--text-muted)] hover:text-[var(--text)]"
+            aria-label="Search site"
+            title="Search (⌘K)"
+          >
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <kbd class="hidden font-mono text-[10px] text-[var(--text-muted)] lg:inline">⌘K</kbd>
+          </button>
+
           <div
             class="hidden items-center gap-1 font-mono text-xs sm:inline-flex"
             role="group"
@@ -316,7 +327,13 @@ const langs = [
             }
 
             <div class="mt-1 flex items-center justify-between border-t border-[var(--border)] px-3 pt-2 pb-1 sm:hidden">
-              <span class="font-mono text-xs text-[var(--text-muted)]">Lang</span>
+              <button
+                type="button"
+                data-open-search
+                class="btn-press inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-solid)] px-2.5 py-1 font-mono text-xs text-[var(--text)]"
+              >
+                <span>Search</span>
+              </button>
               <div class="flex items-center gap-2 font-mono text-xs" role="group" aria-label="Select language">
                 {
                   langs.map((l) => (

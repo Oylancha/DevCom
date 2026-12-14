@@ -4,6 +4,8 @@
   "tagline": "We build games, tools, and digital experiences outside the ordinary. A collective of independent creators, united by curiosity.",
   "independenceNote": "Built by independent developers and game makers — every member retains 100% ownership of their solo projects and startups.",
   "githubOrg": "https://github.com/Oylancha/DevCom",
+  "contactEmail": "islam.elmurzaev.2004@gmail.com",
+  "contactFormEndpoint": "",
   "socials": [
     {
       "label": "GitHub",
@@ -51,6 +53,7 @@
       "ikies-tr"
     ],
     "featuredLimit": 4,
+    "showNowBuilding": true,
     "showLatestUpdate": true,
     "showBuilders": true,
     "showBottomCta": true,

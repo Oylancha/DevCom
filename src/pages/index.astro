@@ -34,6 +34,9 @@ const featuredProjects = resolveOrderedProjects(
   home.featuredProjectSlugs,
   home.featuredLimit || 4
 );
+const nowBuildingProjects = allProjects
+  .filter((p) => p.data.status === 'active' || p.data.status === 'in-development')
+  .slice(0, 4);
 
 const latestUpdate = [...allUpdates].sort(
   (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
@@ -237,6 +240,35 @@ const craftCards = [
       </div>
     </div>
   </section>
+
+  <!-- Now Building Status Strip -->
+  {
+    home.showNowBuilding !== false && nowBuildingProjects.length > 0 && (
+      <section class="mx-auto max-w-6xl px-4 pb-6 sm:px-6">
+        <div class="paper-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
+          <div class="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+            <span data-i18n="sec-now-building">Now Building</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            {
+              nowBuildingProjects.map((proj) => (
+                <a
+                  href={withBase(`/projects/${proj.id}/`)}
+                  class="btn-press paper-recess inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)]"
+                >
+                  <span>{proj.data.title}</span>
+                  {proj.data.version && (
+                    <span class="font-mono text-[10px] text-[var(--accent)]">{proj.data.version}</span>
+                  )}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   <!-- Featured Projects Bento Section -->
   <section data-reveal class="mx-auto max-w-6xl border-t border-[var(--border)] px-4 py-12 sm:px-6">

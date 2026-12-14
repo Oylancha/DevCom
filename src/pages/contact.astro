@@ -5,11 +5,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../config/site';
 import { withBase } from '../lib/url';
 
-const allMembers = await getCollection('members');
+const [allMembers, allProjects] = await Promise.all([
+  getCollection('members'),
+  getCollection('projects'),
+]);
 const sortedMembers = [...allMembers].sort((a, b) => a.data.order - b.data.order);
+const openCollabs = allProjects.filter((p) => p.data.lookingFor.length > 0);
 const repoSlug =
   SITE.githubOrg.replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/\/$/, '') ||
   'Oylancha/DevCom';
+const contactEmail = SITE.contactEmail || sortedMembers.find((m) => m.data.links.email)?.data.links.email || '';
+const formEndpoint = SITE.contactFormEndpoint || '';
+const joinIssueUrl = `${SITE.githubOrg}/issues/new?title=${encodeURIComponent('[Join Offscript] Short intro')}&body=${encodeURIComponent('Hi Offscript team!\n\nName / Handle:\nWhat I build or create:\nLinks (GitHub / itch.io / portfolio):\n')}`;
+const collabIssueUrl = `${SITE.githubOrg}/issues/new?title=${encodeURIComponent('[Collaboration] Idea or role')}&body=${encodeURIComponent('Hi Offscript team!\n\nProject / Topic:\nMy discipline:\nDetails:\n')}`;
 
 const audiences = [
   {
@@ -90,11 +98,22 @@ const audiences = [
             Open GitHub ↗
           </a>
           <a
-            href={withBase('/members/')}
-            data-i18n="contact-browse-members"
+            href={joinIssueUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="contact-apply-issue"
             class="btn-press btn-paper inline-flex items-center rounded-full px-4 py-2.5 font-mono text-xs font-medium"
           >
-            Browse Members →
+            Apply via Issue ↗
+          </a>
+          <a
+            href={collabIssueUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="contact-collab-issue"
+            class="btn-press btn-paper inline-flex items-center rounded-full px-4 py-2.5 font-mono text-xs font-medium"
+          >
+            Pitch Collab ↗
           </a>
         </div>
       </div>
@@ -186,7 +205,158 @@ const audiences = [
       </div>
     </div>
 
-    <div class="mt-10 grid gap-5 md:grid-cols-3">
+    <div class="mt-8 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+      <form
+        id="intake-form"
+        data-endpoint={formEndpoint}
+        data-email={contactEmail}
+        data-repo-url={SITE.githubOrg}
+        class="paper-card space-y-4 rounded-3xl p-6 sm:p-7"
+      >
+        <div class="space-y-1">
+          <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+            <span data-i18n="contact-form-eyebrow">Quick Intake</span>
+          </p>
+          <h2 data-i18n="contact-form-title" class="text-xl font-extrabold tracking-tight text-[var(--text)]">
+            Send a Message or Apply to Join
+          </h2>
+          <p data-i18n="contact-form-desc" class="text-xs leading-relaxed text-[var(--text-muted)]">
+            No GitHub account required—fill this out to pitch a collaboration, invite us to a showcase, or join Offscript.
+          </p>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="space-y-1">
+            <label for="c-topic" data-i18n="contact-label-topic" class="block text-xs font-semibold text-[var(--text)]">Topic</label>
+            <select id="c-topic" name="topic" class="paper-recess w-full rounded-xl px-3 py-2 text-sm text-[var(--text)]">
+              <option value="join">Apply to Join Offscript</option>
+              <option value="collab">Collaborate on a Project</option>
+              <option value="event">Event / Conference Showcase</option>
+              <option value="general">General Inquiry</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label for="c-project" data-i18n="contact-label-project" class="block text-xs font-semibold text-[var(--text)]">Related Project (optional)</label>
+            <input
+              id="c-project"
+              name="project"
+              type="text"
+              placeholder="e.g. RoadCafe, NenanMott..."
+              class="paper-recess w-full rounded-xl px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)]"
+            />
+          </div>
+          <div class="space-y-1">
+            <label for="c-name" data-i18n="contact-label-name" class="block text-xs font-semibold text-[var(--text)]">Your Name *</label>
+            <input
+              id="c-name"
+              name="name"
+              type="text"
+              required
+              placeholder="Alex"
+              class="paper-recess w-full rounded-xl px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)]"
+            />
+          </div>
+          <div class="space-y-1">
+            <label for="c-handle" data-i18n="contact-label-handle" class="block text-xs font-semibold text-[var(--text)]">Email, Telegram, or Link *</label>
+            <input
+              id="c-handle"
+              name="contact"
+              type="text"
+              required
+              placeholder="alex@example.com or @handle"
+              class="paper-recess w-full rounded-xl px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)]"
+            />
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label for="c-message" data-i18n="contact-label-message" class="block text-xs font-semibold text-[var(--text)]">Message *</label>
+          <textarea
+            id="c-message"
+            name="message"
+            rows="3"
+            required
+            placeholder="Tell us what you are building, your craft (audio, art, code), or event details..."
+            class="paper-recess w-full rounded-xl px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)]"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button
+            id="intake-submit"
+            type="submit"
+            data-i18n="contact-form-submit"
+            class="btn-press btn-ink rounded-full px-5 py-2.5 text-sm font-semibold"
+          >
+            {formEndpoint ? 'Send Message →' : 'Prepare Message →'}
+          </button>
+          <span id="intake-status" class="text-xs text-[var(--text-muted)]" role="status" aria-live="polite"></span>
+        </div>
+
+        <div id="intake-fallback" hidden class="paper-recess flex flex-wrap items-center gap-2 rounded-2xl p-3 text-xs">
+          <a id="intake-mailto" href="#" class="btn-press btn-ink rounded-full px-3.5 py-1.5 font-semibold">Open Email App ↗</a>
+          <a id="intake-gh-issue" href="#" target="_blank" rel="noopener noreferrer" class="btn-press btn-paper rounded-full px-3.5 py-1.5 font-medium">Send as GitHub Issue ↗</a>
+          <button id="intake-copy" type="button" class="btn-press btn-paper rounded-full px-3.5 py-1.5 font-medium">Copy Text</button>
+        </div>
+      </form>
+
+      <div class="paper-card flex flex-col justify-between gap-4 rounded-3xl p-6 sm:p-7">
+        <div class="space-y-2">
+          <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <span data-i18n="contact-open-collabs">Open Project Roles</span>
+          </p>
+          <p class="text-xs leading-relaxed text-[var(--text-muted)]">
+            Projects currently welcoming external artists, audio makers, playtesters, and contributors.
+          </p>
+        </div>
+
+        {
+          openCollabs.length > 0 ? (
+            <ul class="space-y-2.5">
+              {openCollabs.map((proj) => (
+                <li class="paper-recess flex flex-col gap-2 rounded-2xl p-3.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <a
+                      href={withBase(`/projects/${proj.id}/`)}
+                      class="text-sm font-bold text-[var(--text)] hover:text-[var(--accent)]"
+                    >
+                      {proj.data.title}
+                    </a>
+                    <button
+                      type="button"
+                      data-prefill-project={proj.id}
+                      class="btn-press font-mono text-[11px] font-semibold text-[var(--accent)] hover:underline"
+                    >
+                      Pitch in →
+                    </button>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    {proj.data.lookingFor.map((role) => (
+                      <span class="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text)]">
+                        {role}
+                      </span>
+                    ))}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="paper-recess rounded-2xl p-4 text-xs text-[var(--text-muted)]">
+              No specific roles tagged right now—use the form to pitch any project idea, art, audio, or collaboration.
+            </p>
+          )
+        }
+
+        <a
+          href={withBase('/projects/?collab=1')}
+          class="font-mono text-xs font-medium text-[var(--accent)] hover:underline"
+        >
+          Browse open collaboration projects →
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-8 grid gap-5 md:grid-cols-3">
       {
         audiences.map((item) => (
           <div class="paper-card space-y-2 rounded-3xl p-6">
@@ -198,3 +368,98 @@ const audiences = [
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  const form = document.getElementById('intake-form') as HTMLFormElement | null;
+  const topicSel = document.getElementById('c-topic') as HTMLSelectElement | null;
+  const projectInp = document.getElementById('c-project') as HTMLInputElement | null;
+  const statusEl = document.getElementById('intake-status');
+  const fallbackBox = document.getElementById('intake-fallback');
+  const mailtoBtn = document.getElementById('intake-mailto') as HTMLAnchorElement | null;
+  const ghBtn = document.getElementById('intake-gh-issue') as HTMLAnchorElement | null;
+  const copyBtn = document.getElementById('intake-copy') as HTMLButtonElement | null;
+
+  const params = new URLSearchParams(window.location.search);
+  const urlTopic = params.get('topic');
+  const urlProj = params.get('project');
+  if (urlTopic && topicSel && ['join', 'collab', 'event', 'general'].includes(urlTopic)) {
+    topicSel.value = urlTopic;
+  }
+  if (urlProj && projectInp) {
+    projectInp.value = urlProj;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-prefill-project]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (topicSel) topicSel.value = 'collab';
+      if (projectInp) projectInp.value = btn.dataset.prefillProject || '';
+      projectInp?.focus();
+    });
+  });
+
+  let formattedMessage = '';
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const topic = String(data.get('topic') || 'general');
+    const project = String(data.get('project') || '').trim();
+    const name = String(data.get('name') || '').trim();
+    const contact = String(data.get('contact') || '').trim();
+    const message = String(data.get('message') || '').trim();
+
+    const subject = `[Offscript · ${topic}]${project ? ` ${project} —` : ''} From ${name}`;
+    formattedMessage = `Topic: ${topic}\n${project ? `Project: ${project}\n` : ''}Name: ${name}\nContact: ${contact}\n\n${message}`;
+
+    const endpoint = form.dataset.endpoint || '';
+    if (endpoint) {
+      if (statusEl) statusEl.textContent = 'Sending...';
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic, project, name, contact, message, _subject: subject }),
+        });
+        if (res.ok) {
+          if (statusEl) statusEl.textContent = 'Sent! We will get back to you soon.';
+          form.reset();
+          if (fallbackBox) fallbackBox.hidden = true;
+          return;
+        }
+      } catch {
+        // Fall through cleanly to direct email/GitHub options below
+      }
+    }
+
+    const email = form.dataset.email || '';
+    const repoUrl = form.dataset.repoUrl || 'https://github.com/Oylancha/DevCom';
+    if (mailtoBtn) {
+      mailtoBtn.href = email
+        ? `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(formattedMessage)}`
+        : '#';
+      mailtoBtn.hidden = !email;
+    }
+    if (ghBtn) {
+      ghBtn.href = `${repoUrl}/issues/new?title=${encodeURIComponent(subject)}&body=${encodeURIComponent(formattedMessage)}`;
+    }
+    if (fallbackBox) fallbackBox.hidden = false;
+    if (statusEl) {
+      statusEl.textContent = endpoint
+        ? 'Could not reach form endpoint—use a direct send option below:'
+        : 'Ready! Choose how to deliver your message:';
+    }
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    if (!formattedMessage) return;
+    try {
+      await navigator.clipboard.writeText(formattedMessage);
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => {
+        copyBtn.textContent = 'Copy Text';
+      }, 1800);
+    } catch {
+      copyBtn.textContent = 'Copy failed';
+    }
+  });
+</script>

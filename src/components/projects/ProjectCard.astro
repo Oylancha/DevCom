@@ -28,6 +28,7 @@ const contributors = [
   data-project-card
   data-category={data.category}
   data-ownership={data.ownership}
+  data-looking-for={data.lookingFor.length > 0 ? 'true' : 'false'}
   class={`bento-card group relative overflow-hidden rounded-3xl ${theme.bentoBg}`}
 >
   <a
@@ -52,6 +53,15 @@ const contributors = [
           >
             {OWNERSHIP_META[data.ownership].shortLabel}
           </span>
+          {
+            data.version && (
+              <span
+                class={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${theme.tagPill}`}
+              >
+                {data.version}
+              </span>
+            )
+          }
         </div>
 
         <h3
@@ -90,6 +100,19 @@ const contributors = [
             ))
           }
         </div>
+        {
+          data.lookingFor.length > 0 && (
+            <p
+              class={`inline-flex items-center gap-1.5 rounded-full border border-dashed px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                theme.isDarkBento
+                  ? 'border-amber-300/60 text-amber-200'
+                  : 'border-[#2142B8]/45 text-[#2142B8] dark:border-[#6891FF]/50 dark:text-[#8AAAFF]'
+              }`}
+            >
+              <span>Looking for: {data.lookingFor[0]}{data.lookingFor.length > 1 ? ` +${data.lookingFor.length - 1}` : ''}</span>
+            </p>
+          )
+        }
         {
           contributors.length > 0 && (
             <p

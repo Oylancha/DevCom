@@ -73,6 +73,9 @@ interface ProjectRecord {
   ownershipNote?: string;
   status: 'active' | 'shipped' | 'in-development' | 'archived';
   year: number;
+  version?: string;
+  lookingFor: string[];
+  demoEmbedUrl?: string;
   featured: boolean;
   featuredOrder?: number;
   coverImage: string;
@@ -123,6 +126,8 @@ interface SiteData {
   tagline: string;
   independenceNote: string;
   githubOrg: string;
+  contactEmail?: string;
+  contactFormEndpoint?: string;
   socials: Array<{ label: string; href: string }>;
   nav: Array<{ label: string; href: string }>;
   home: {
@@ -138,6 +143,7 @@ interface SiteData {
     heroProjectSlugs?: string[];
     featuredProjectSlugs?: string[];
     featuredLimit: number;
+    showNowBuilding?: boolean;
     showLatestUpdate: boolean;
     showBuilders: boolean;
     showBottomCta: boolean;
@@ -493,6 +499,9 @@ function normalizeProject(
     ownershipNote: data.ownershipNote ? String(data.ownershipNote) : '',
     status: (data.status as ProjectRecord['status']) || 'active',
     year: Number(data.year ?? new Date().getFullYear()),
+    version: data.version ? String(data.version) : '',
+    lookingFor: Array.isArray(data.lookingFor) ? data.lookingFor.map(String) : [],
+    demoEmbedUrl: data.demoEmbedUrl ? String(data.demoEmbedUrl) : '',
     featured: Boolean(data.featured),
     featuredOrder: data.featuredOrder !== undefined ? Number(data.featuredOrder) : undefined,
     coverImage: String(data.coverImage ?? ''),
@@ -627,6 +636,8 @@ function normalizeSite(raw: SiteData): SiteData {
   const h = raw.home ?? ({} as SiteData['home']);
   return {
     ...raw,
+    contactEmail: raw.contactEmail ?? '',
+    contactFormEndpoint: raw.contactFormEndpoint ?? '',
     home: {
       heroTitle: h.heroTitle ?? 'Build beyond the brief',
       heroTitlePrefix: h.heroTitlePrefix ?? 'Build',
@@ -640,6 +651,7 @@ function normalizeSite(raw: SiteData): SiteData {
       heroProjectSlugs: Array.isArray(h.heroProjectSlugs) ? h.heroProjectSlugs : [],
       featuredProjectSlugs: Array.isArray(h.featuredProjectSlugs) ? h.featuredProjectSlugs : [],
       featuredLimit: Number(h.featuredLimit ?? 4),
+      showNowBuilding: h.showNowBuilding ?? true,
       showLatestUpdate: h.showLatestUpdate ?? true,
       showBuilders: h.showBuilders ?? true,
       showBottomCta: h.showBottomCta ?? true,
@@ -1223,9 +1235,24 @@ function renderProjectEditor() {
           </div>
         </div>
 
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div class="space-y-1">
+            <label class="${LABEL_CLS}">Tech Stack (comma-separated, min 1) *</label>
+            <input id="p-tech" type="text" value="${esc(p.techStack.join(', '))}" class="${INPUT_CLS}" />
+          </div>
+          <div class="space-y-1">
+            <label class="${LABEL_CLS}">Version Tag (optional, e.g. v1.2)</label>
+            <input data-p="version" type="text" placeholder="v1.0" value="${esc(p.version ?? '')}" class="${INPUT_CLS} font-mono text-xs" />
+          </div>
+          <div class="space-y-1">
+            <label class="${LABEL_CLS}">Looking For Roles (comma-separated)</label>
+            <input id="p-looking" type="text" placeholder="Sound Designer, 2D Artist" value="${esc(p.lookingFor.join(', '))}" class="${INPUT_CLS} text-xs" />
+          </div>
+        </div>
+
         <div class="space-y-1">
-          <label class="${LABEL_CLS}">Tech Stack (comma-separated, min 1) *</label>
-          <input id="p-tech" type="text" value="${esc(p.techStack.join(', '))}" class="${INPUT_CLS}" />
+          <label class="${LABEL_CLS}">Interactive Demo Embed URL (optional HTML5 / itch embed)</label>
+          <input data-p="demoEmbedUrl" type="url" placeholder="https://..." value="${esc(p.demoEmbedUrl ?? '')}" class="${INPUT_CLS} font-mono text-xs" />
         </div>
       </div>
 
@@ -1338,6 +1365,14 @@ function renderProjectEditor() {
 
   $<HTMLInputElement>('p-tech')!.addEventListener('input', (e) => {
     p.techStack = (e.target as HTMLInputElement).value
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    markDirty();
+  });
+
+  $<HTMLInputElement>('p-looking')!.addEventListener('input', (e) => {
+    p.lookingFor = (e.target as HTMLInputElement).value
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
@@ -1761,6 +1796,16 @@ function renderHomepageEditor() {
           <label class="${LABEL_CLS}">GitHub Repository URL</label>
           <input data-s="githubOrg" type="url" value="${esc(s.githubOrg)}" class="${INPUT_CLS} font-mono text-xs" />
         </div>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="space-y-1">
+            <label class="${LABEL_CLS}">Contact Email (fallback intake)</label>
+            <input data-s="contactEmail" type="email" value="${esc(s.contactEmail ?? '')}" class="${INPUT_CLS} font-mono text-xs" />
+          </div>
+          <div class="space-y-1">
+            <label class="${LABEL_CLS}">Form Endpoint (optional Formspree/Worker URL)</label>
+            <input data-s="contactFormEndpoint" type="url" placeholder="https://formspree.io/f/..." value="${esc(s.contactFormEndpoint ?? '')}" class="${INPUT_CLS} font-mono text-xs" />
+          </div>
+        </div>
 
         <div class="border-t border-[var(--border)] pt-3">
           <div class="mb-2 flex items-center justify-between">
@@ -1816,6 +1861,7 @@ function renderHomepageEditor() {
             <input data-h="featuredLimit" type="number" min="1" max="12" value="${h.featuredLimit}" class="${INPUT_CLS} font-mono" />
           </div>
           <div class="flex flex-col justify-center gap-2 pt-2 text-xs text-[var(--text)]">
+            <label class="flex items-center gap-2"><input type="checkbox" data-h-bool="showNowBuilding" ${h.showNowBuilding !== false ? 'checked' : ''} /> Show Now Building Strip</label>
             <label class="flex items-center gap-2"><input type="checkbox" data-h-bool="showLatestUpdate" ${h.showLatestUpdate ? 'checked' : ''} /> Show Latest Update</label>
             <label class="flex items-center gap-2"><input type="checkbox" data-h-bool="showBuilders" ${h.showBuilders ? 'checked' : ''} /> Show Collective / About Section</label>
             <label class="flex items-center gap-2"><input type="checkbox" data-h-bool="showBottomCta" ${h.showBottomCta ? 'checked' : ''} /> Show Bottom CTA</label>
@@ -2041,7 +2087,7 @@ function renderHomepageEditor() {
 
   root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-s]').forEach((inp) => {
     inp.addEventListener('input', () => {
-      const k = inp.dataset.s as 'name' | 'shortName' | 'tagline' | 'independenceNote' | 'githubOrg';
+      const k = inp.dataset.s as 'name' | 'shortName' | 'tagline' | 'independenceNote' | 'githubOrg' | 'contactEmail' | 'contactFormEndpoint';
       s[k] = inp.value;
       markDirty();
     });
@@ -2064,7 +2110,7 @@ function renderHomepageEditor() {
 
   root.querySelectorAll<HTMLInputElement>('[data-h-bool]').forEach((cb) => {
     cb.addEventListener('change', () => {
-      const k = cb.dataset.hBool as 'showLatestUpdate' | 'showBuilders' | 'showBottomCta';
+      const k = cb.dataset.hBool as 'showNowBuilding' | 'showLatestUpdate' | 'showBuilders' | 'showBottomCta';
       h[k] = cb.checked;
       markDirty();
     });
@@ -2241,6 +2287,9 @@ async function pushToGitHub() {
           ownershipNote: p.ownershipNote || undefined,
           status: p.status,
           year: p.year,
+          version: p.version || undefined,
+          lookingFor: p.lookingFor,
+          demoEmbedUrl: p.demoEmbedUrl || undefined,
           featured: p.featured,
           featuredOrder: p.featured ? p.featuredOrder : undefined,
           coverImage: p.coverImage,
@@ -2487,6 +2536,7 @@ function bindEvents() {
       ownership: 'member',
       status: 'active',
       year: new Date().getFullYear(),
+      lookingFor: [],
       featured: false,
       coverImage: state.projects[0]?.coverImage || '../../assets/projects/noxciyn-cover.png',
       coverPreviewUrl: state.projects[0]?.coverPreviewUrl,
