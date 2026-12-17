@@ -7,6 +7,15 @@ import { getReadingTime } from '../src/lib/readingTime.ts';
 import { resolveOrderedProjects } from '../src/lib/projects.ts';
 import { filterSearchItems } from '../src/lib/search.ts';
 import {
+  canDeleteProject,
+  canEditMember,
+  canEditProject,
+  canEditUpdate,
+  evaluatePrChanges,
+  extractGithubLogin,
+  findMemberByGithubLogin,
+} from '../src/lib/ownership.ts';
+import {
   isValidSlug,
   parseMarkdownDocument,
   parseSimpleYaml,
@@ -121,4 +130,119 @@ test('filterSearchItems scores title, tags, and multi-word queries', () => {
   assert.equal(filterSearchItems(index, 'godot game')[0].title, 'RoadCafe');
   assert.equal(filterSearchItems(index, 'sound')[0].title, 'RoadCafe');
   assert.equal(filterSearchItems(index, '').length, 3);
+});
+
+test('ownership helpers resolve GitHub logins and enforce member/group rules', () => {
+  assert.equal(extractGithubLogin('https://github.com/Nyctasha228/'), 'nyctasha228');
+  assert.equal(extractGithubLogin('https://www.github.com/Oylancha'), 'oylancha');
+  assert.equal(extractGithubLogin('https://github.com/Oylancha/DevCom'), null);
+
+  const baseMembers = [
+    { slug: 'islam-elmurzaev', githubUrl: 'https://github.com/Oylancha' },
+    { slug: 'alina-nabiullina', githubUrl: 'https://github.com/Nyctasha228' },
+  ];
+  const baseProjects = [
+    {
+      slug: 'nenanmott',
+      members: ['islam-elmurzaev'],
+      assets: ['src/assets/projects/nenanmott-cover.jpg'],
+    },
+    {
+      slug: 'roadcafe',
+      members: ['islam-elmurzaev', 'alina-nabiullina'],
+      assets: ['src/assets/projects/roadcafe-cover.png'],
+    },
+  ];
+  const baseUpdates = [
+    {
+      slug: '2026-12-offscript-launch',
+      authors: ['islam-elmurzaev'],
+      assets: [],
+    },
+  ];
+
+  assert.equal(findMemberByGithubLogin(baseMembers, 'nyctasha228'), 'alina-nabiullina');
+
+  const alinaActor = { login: 'Nyctasha228', isAdmin: false, memberSlug: 'alina-nabiullina' };
+  assert.equal(canEditMember(alinaActor, 'alina-nabiullina'), true);
+  assert.equal(canEditMember(alinaActor, 'islam-elmurzaev'), false);
+  assert.equal(canEditProject(alinaActor, { members: [{ member: 'islam-elmurzaev' }, { member: 'alina-nabiullina' }] }, false), true);
+  assert.equal(canDeleteProject(alinaActor, { members: [{ member: 'islam-elmurzaev' }, { member: 'alina-nabiullina' }] }), false);
+  assert.equal(canDeleteProject(alinaActor, { members: [{ member: 'alina-nabiullina' }] }), true);
+  assert.equal(canEditUpdate(alinaActor, { authors: ['islam-elmurzaev'] }, false), false);
+  assert.equal(canEditUpdate(alinaActor, { authors: ['alina-nabiullina'] }, true), true);
+
+  // Admin can modify anything including site.json
+  const adminRes = evaluatePrChanges({
+    prAuthorLogin: 'Oylancha',
+    repoOwnerLogin: 'Oylancha',
+    baseMembers,
+    baseProjects,
+    baseUpdates,
+    changedFiles: [{ filename: 'src/config/site.json', status: 'modified' }],
+  });
+  assert.equal(adminRes.allowed, true);
+
+  // Member can update own profile, upload own avatar, edit group project, and publish own update
+  const validMemberPr = evaluatePrChanges({
+    prAuthorLogin: 'Nyctasha228',
+    repoOwnerLogin: 'Oylancha',
+    baseMembers,
+    baseProjects,
+    baseUpdates,
+    changedFiles: [
+      {
+        filename: 'src/content/members/alina-nabiullina.yaml',
+        status: 'modified',
+        parsedMember: { githubUrl: 'https://github.com/Nyctasha228' },
+      },
+      { filename: 'src/assets/members/alina-nabiullina-avatar.webp', status: 'added' },
+      {
+        filename: 'src/content/projects/roadcafe.md',
+        status: 'modified',
+        parsedProject: {
+          members: ['islam-elmurzaev', 'alina-nabiullina'],
+          assets: ['src/assets/projects/roadcafe-cover.png', 'src/assets/projects/roadcafe-new.webp'],
+        },
+      },
+      { filename: 'src/assets/projects/roadcafe-new.webp', status: 'added' },
+      {
+        filename: 'src/content/updates/2026-12-art-log.md',
+        status: 'added',
+        parsedUpdate: { authors: ['alina-nabiullina'], assets: [] },
+      },
+    ],
+  });
+  assert.equal(validMemberPr.allowed, true);
+
+  // Member cannot edit site.json, workflows, another member, unowned project, unlink GitHub, or kick co-author
+  const blockedPr = evaluatePrChanges({
+    prAuthorLogin: 'Nyctasha228',
+    repoOwnerLogin: 'Oylancha',
+    baseMembers,
+    baseProjects,
+    baseUpdates,
+    changedFiles: [
+      { filename: 'src/config/site.json', status: 'modified' },
+      { filename: '.github/workflows/deploy.yml', status: 'modified' },
+      {
+        filename: 'src/content/members/islam-elmurzaev.yaml',
+        status: 'modified',
+        parsedMember: { githubUrl: 'https://github.com/Oylancha' },
+      },
+      {
+        filename: 'src/content/members/alina-nabiullina.yaml',
+        status: 'modified',
+        parsedMember: { githubUrl: 'https://github.com/someone-else' },
+      },
+      {
+        filename: 'src/content/projects/roadcafe.md',
+        status: 'modified',
+        parsedProject: { members: ['alina-nabiullina'], assets: [] },
+      },
+      { filename: 'src/assets/projects/nenanmott-cover.jpg', status: 'removed' },
+    ],
+  });
+  assert.equal(blockedPr.allowed, false);
+  assert.equal(blockedPr.violations.length, 6);
 });

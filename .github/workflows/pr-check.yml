@@ -1,0 +1,54 @@
+name: Validate Build
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-build:
+    name: Validate Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests & Astro checks
+        run: |
+          npm test
+          npm run check
+
+      - name: Determine GitHub Pages site & base path
+        id: pages-env
+        shell: bash
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER}"
+          REPO="${GITHUB_REPOSITORY##*/}"
+          DEFAULT_SITE="https://${OWNER}.github.io"
+          if [ "$REPO" = "${OWNER}.github.io" ]; then
+            DEFAULT_BASE="/"
+          else
+            DEFAULT_BASE="/${REPO}"
+          fi
+          echo "site_url=${OVERRIDE_SITE_URL:-$DEFAULT_SITE}" >> "$GITHUB_OUTPUT"
+          echo "base_path=${OVERRIDE_BASE_PATH:-$DEFAULT_BASE}" >> "$GITHUB_OUTPUT"
+        env:
+          OVERRIDE_SITE_URL: ${{ vars.SITE_URL }}
+          OVERRIDE_BASE_PATH: ${{ vars.BASE_PATH }}
+
+      - name: Build static site
+        env:
+          SITE_URL: ${{ steps.pages-env.outputs.site_url }}
+          BASE_PATH: ${{ steps.pages-env.outputs.base_path }}
+        run: npm run build

@@ -198,13 +198,19 @@ const seed = {
           <summary class="cursor-pointer font-medium text-[var(--text)]">
             How to create a GitHub token in 1 minute
           </summary>
-          <ol class="mt-2.5 list-decimal space-y-1.5 pl-4 leading-relaxed">
-            <li>Open <strong>GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens</strong>.</li>
-            <li>Click <strong>Generate new token</strong> and pick an expiration.</li>
-            <li>Under <strong>Repository access</strong>, select <strong>Only select repositories</strong> → <code>{defaultRepo}</code>.</li>
-            <li>Under <strong>Repository permissions</strong>, set <strong>Contents: Read and write</strong>.</li>
-            <li>Copy the token and paste it above (stored only in this browser's <code>localStorage</code>).</li>
-          </ol>
+          <div class="mt-2.5 space-y-2.5 leading-relaxed">
+            <p class="font-medium text-[var(--text)]">For invited team members (recommended — Classic token):</p>
+            <ol class="list-decimal space-y-1 pl-4">
+              <li>First accept the collaborator email invite from <code>@{defaultOwner}</code> for <code>{defaultRepo}</code>.</li>
+              <li>Open <strong>GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic)</strong>.</li>
+              <li>Click <strong>Generate new token (classic)</strong>, check only <strong><code>public_repo</code></strong>, and copy the token.</li>
+              <li>Paste it above — you will sign in as a Member and your edits will submit &amp; auto-merge via Pull Request.</li>
+            </ol>
+            <p class="border-t border-[var(--border)] pt-2 font-medium text-[var(--text)]">For repository owner (<code>@{defaultOwner}</code>):</p>
+            <ol class="list-decimal space-y-1 pl-4">
+              <li>Use either a <strong>Fine-grained token</strong> scoped to <code>{defaultRepo}</code> (<strong>Contents: Read and write</strong>) or a Classic token (<code>public_repo</code>).</li>
+            </ol>
+          </div>
         </details>
       </div>
     </div>

@@ -7,6 +7,19 @@ import {
   slugify,
   type YamlValue,
 } from '../lib/adminSerialization';
+import {
+  canDeleteProject,
+  canDeleteUpdate,
+  canEditMember,
+  canEditProject,
+  canEditUpdate,
+  collectProjectAssets,
+  collectUpdateAssets,
+  evaluatePrChanges,
+  findMemberByGithubLogin,
+  type ActorContext,
+  type ParsedPrFile,
+} from '../lib/ownership';
 
 interface EducationItem {
   degree: string;
@@ -183,14 +196,24 @@ const state = {
   mode: 'github' as 'github' | 'local',
   auth: {
     token: '',
-    owner: SEED?.defaultOwner || 'gaithameer004-dotcom',
+    owner: SEED?.defaultOwner || 'Oylancha',
     repo: SEED?.defaultRepo || 'DevCom',
     branch: SEED?.defaultBranch || 'main',
   } as AuthConfig,
+  actor: {
+    login: 'local-preview',
+    isAdmin: true,
+    memberSlug: null as string | null,
+  } as ActorContext,
+  canPushBranches: true,
   activeTab: 'members' as 'members' | 'projects' | 'news' | 'homepage',
   members: [] as MemberRecord[],
   projects: [] as ProjectRecord[],
   updates: [] as UpdateRecord[],
+  baseMembers: [] as MemberRecord[],
+  baseProjects: [] as ProjectRecord[],
+  baseUpdates: [] as UpdateRecord[],
+  baselineSerialized: new Map<string, string>(),
   site: null as unknown as SiteData,
   selectedMemberSlug: '' as string,
   selectedProjectSlug: '' as string,
@@ -397,12 +420,36 @@ function updateToolbarCounts() {
 
   const pushBtn = $<HTMLButtonElement>('push-git-btn');
   if (pushBtn) {
-    pushBtn.disabled = state.mode === 'local' || state.isPublishing;
+    const pushLabel = pushBtn.querySelector('span');
+    if (pushLabel) {
+      pushLabel.textContent = state.actor.isAdmin ? '↑ Push to Git' : '↑ Submit Changes (PR)';
+    }
+    const readOnlyMember =
+      state.mode === 'github' && !state.actor.isAdmin && (!state.actor.memberSlug || !state.canPushBranches);
+    pushBtn.disabled = state.mode === 'local' || state.isPublishing || readOnlyMember;
     pushBtn.title =
       state.mode === 'local'
         ? 'Sign in with a GitHub token to push changes to git.'
-        : 'Commit and push changes to GitHub';
+        : readOnlyMember
+          ? 'Read-only: account must be a collaborator linked to a member profile.'
+          : state.actor.isAdmin
+            ? 'Commit and push changes directly to main'
+            : 'Submit changes via Pull Request (auto-merges after validation)';
   }
+}
+
+async function ghUserRequest(): Promise<{ login: string }> {
+  const res = await fetch('https://api.github.com/user', {
+    headers: {
+      Authorization: `Bearer ${state.auth.token}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+    },
+  });
+  if (!res.ok) {
+    throw new Error(`Could not identify GitHub account (${res.status}). Check your token.`);
+  }
+  return res.json();
 }
 
 // GitHub REST API client
@@ -559,10 +606,11 @@ function normalizeUpdate(slug: string, data: Record<string, YamlValue>, body: st
 }
 
 async function loadFromGitHub() {
-  const repoInfo = await ghRequest('');
-  if (repoInfo.permissions && repoInfo.permissions.push === false) {
-    throw new Error('Token lacks write permission (requires Contents: Read and write).');
-  }
+  const [userInfo, repoInfo] = await Promise.all([ghUserRequest(), ghRequest('')]);
+  const canPushBranches = repoInfo.permissions ? Boolean(repoInfo.permissions.push) : true;
+  const isOwnerOrAdmin =
+    userInfo.login.toLowerCase() === state.auth.owner.toLowerCase() ||
+    Boolean(repoInfo.permissions?.admin);
   const refRes = await ghRequest(`/git/ref/heads/${encodeURIComponent(state.auth.branch)}`);
   const treeRes = await ghRequest(`/git/trees/${refRes.object.sha}?recursive=1`);
   const blobs = ((treeRes.tree || []) as Array<{ path: string; type: string }>).filter(
@@ -600,11 +648,19 @@ async function loadFromGitHub() {
   members.sort((a, b) => a.order - b.order);
   updates.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
+  const memberSlug = findMemberByGithubLogin(members, userInfo.login);
+
   return {
     site: JSON.parse(siteText) as SiteData,
     members,
     projects,
     updates,
+    actor: {
+      login: userInfo.login,
+      isAdmin: isOwnerOrAdmin,
+      memberSlug,
+    } as ActorContext,
+    canPushBranches,
   };
 }
 
@@ -629,6 +685,12 @@ function loadLocalSeed() {
       ...u,
       originalSlug: u.slug,
     })),
+    actor: {
+      login: 'local-preview',
+      isAdmin: true,
+      memberSlug: null,
+    } as ActorContext,
+    canPushBranches: true,
   };
 }
 
@@ -669,8 +731,122 @@ function normalizeSite(raw: SiteData): SiteData {
   };
 }
 
+function serializeSiteData(site: SiteData): string {
+  return `${JSON.stringify(site, null, 2)}\n`;
+}
+
+function serializeMemberRecord(m: MemberRecord): string {
+  const yaml = serializeSimpleYaml({
+    name: m.name,
+    handle: m.handle || undefined,
+    role: m.role,
+    location: m.location || undefined,
+    focusAreas: m.focusAreas,
+    shortBio: m.shortBio || undefined,
+    bio: m.bio,
+    story: m.story.filter(Boolean),
+    hobbies: m.hobbies.filter((h) => h.title || h.description) as unknown as YamlValue[],
+    avatar: m.avatar || undefined,
+    avatarAlt: m.avatar && m.avatarAlt ? m.avatarAlt : undefined,
+    joinedYear: m.joinedYear,
+    order: m.order,
+    education: m.education.filter((e) => e.degree || e.institution) as unknown as YamlValue[],
+    languages: m.languages.filter((l) => l.name) as unknown as YamlValue[],
+    techStack: m.techStack,
+    links: m.links as unknown as YamlValue,
+  });
+  return `${yaml}\n`;
+}
+
+function serializeProjectRecord(p: ProjectRecord): string {
+  return serializeMarkdownDocument(
+    {
+      title: p.title,
+      tagline: p.tagline,
+      category: p.category,
+      ownership: p.ownership,
+      ownershipNote: p.ownershipNote || undefined,
+      status: p.status,
+      year: p.year,
+      version: p.version || undefined,
+      lookingFor: p.lookingFor,
+      demoEmbedUrl: p.demoEmbedUrl || undefined,
+      featured: p.featured,
+      featuredOrder: p.featured ? p.featuredOrder : undefined,
+      coverImage: p.coverImage,
+      coverAlt: p.coverAlt,
+      gallery: p.gallery.map((g) => ({
+        type: g.type,
+        src: g.src,
+        alt: g.alt,
+        ...(g.caption ? { caption: g.caption } : {}),
+      })) as unknown as YamlValue[],
+      techStack: p.techStack,
+      members: p.members as unknown as YamlValue[],
+      externalCollaborators: p.externalCollaborators as unknown as YamlValue[],
+      links: p.links as unknown as YamlValue,
+    },
+    p.body
+  );
+}
+
+function serializeUpdateRecord(u: UpdateRecord): string {
+  return serializeMarkdownDocument(
+    {
+      title: u.title,
+      description: u.description,
+      publishedAt: u.publishedAt,
+      type: u.type,
+      authors: u.authors,
+      relatedProject: u.relatedProject || undefined,
+      tags: u.tags,
+      coverImage: u.coverImage || undefined,
+      coverAlt: u.coverImage && u.coverAlt ? u.coverAlt : undefined,
+      draft: u.draft,
+    },
+    u.body
+  );
+}
+
+function computeBaselineMap(
+  site: SiteData,
+  members: MemberRecord[],
+  projects: ProjectRecord[],
+  updates: UpdateRecord[]
+): Map<string, string> {
+  const map = new Map<string, string>();
+  map.set('src/config/site.json', serializeSiteData(site));
+  members.forEach((m) => map.set(`src/content/members/${m.slug}.yaml`, serializeMemberRecord(m)));
+  projects.forEach((p) => map.set(`src/content/projects/${p.slug}.md`, serializeProjectRecord(p)));
+  updates.forEach((u) => map.set(`src/content/updates/${u.slug}.md`, serializeUpdateRecord(u)));
+  return map;
+}
+
+function applyReadOnlyLock(container: HTMLElement, message: string) {
+  const notice = document.createElement('div');
+  notice.className =
+    'mb-4 rounded-2xl border border-amber-500/35 bg-amber-500/12 px-4 py-3 text-xs text-amber-700 dark:text-amber-300';
+  notice.textContent = message;
+  container.prepend(notice);
+  container
+    .querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLButtonElement>(
+      'input, select, textarea, button'
+    )
+    .forEach((ctrl) => {
+      ctrl.disabled = true;
+      ctrl.classList.add('opacity-60', 'cursor-not-allowed');
+    });
+}
+
 function enterWorkspace(
-  loaded: { site: SiteData; members: MemberRecord[]; projects: ProjectRecord[]; updates: UpdateRecord[] },
+  loaded: {
+    site: SiteData;
+    members: MemberRecord[];
+    projects: ProjectRecord[];
+    updates: UpdateRecord[];
+    actor: ActorContext;
+    canPushBranches: boolean;
+  },
   mode: 'github' | 'local'
 ) {
   state.mode = mode;
@@ -681,20 +857,60 @@ function enterWorkspace(
   state.members = loaded.members;
   state.projects = loaded.projects;
   state.updates = loaded.updates;
-  state.selectedMemberSlug = loaded.members[0]?.slug ?? '';
-  state.selectedProjectSlug = loaded.projects[0]?.slug ?? '';
-  state.selectedUpdateSlug = loaded.updates[0]?.slug ?? '';
+  state.baseMembers = clone(loaded.members);
+  state.baseProjects = clone(loaded.projects);
+  state.baseUpdates = clone(loaded.updates);
+  state.baselineSerialized = computeBaselineMap(state.site, state.members, state.projects, state.updates);
+  state.actor = loaded.actor;
+  state.canPushBranches = loaded.canPushBranches;
+
+  const preferredMember =
+    !loaded.actor.isAdmin && loaded.actor.memberSlug
+      ? loaded.actor.memberSlug
+      : loaded.members[0]?.slug ?? '';
+  state.selectedMemberSlug = preferredMember;
+  const preferredProject =
+    !loaded.actor.isAdmin && loaded.actor.memberSlug
+      ? loaded.projects.find((p) => p.members.some((pm) => pm.member === loaded.actor.memberSlug))?.slug
+      : undefined;
+  state.selectedProjectSlug = preferredProject ?? loaded.projects[0]?.slug ?? '';
+  const preferredUpdate =
+    !loaded.actor.isAdmin && loaded.actor.memberSlug
+      ? loaded.updates.find((u) => u.authors.includes(loaded.actor.memberSlug!))?.slug
+      : undefined;
+  state.selectedUpdateSlug = preferredUpdate ?? loaded.updates[0]?.slug ?? '';
   state.isDirty = false;
 
   const modeBadge = $('mode-badge');
   if (modeBadge) {
-    modeBadge.textContent =
-      mode === 'github' ? `${state.auth.owner}/${state.auth.repo}` : 'Local Preview';
+    if (mode === 'local') {
+      modeBadge.textContent = 'Local Preview';
+    } else if (state.actor.isAdmin) {
+      modeBadge.textContent = `Admin · @${state.actor.login}`;
+    } else if (state.actor.memberSlug && state.canPushBranches) {
+      modeBadge.textContent = `Member · @${state.actor.login} (PR mode)`;
+    } else {
+      modeBadge.textContent = `Read-only · @${state.actor.login}`;
+    }
   }
+
+  const addMemberBtn = $('add-member-btn');
+  if (addMemberBtn) addMemberBtn.hidden = !state.actor.isAdmin;
+  const canCreateContent = state.actor.isAdmin || (Boolean(state.actor.memberSlug) && state.canPushBranches);
+  const addProjectBtn = $<HTMLButtonElement>('add-project-btn');
+  if (addProjectBtn) addProjectBtn.disabled = !canCreateContent;
+  const addNewsBtn = $<HTMLButtonElement>('add-news-btn');
+  if (addNewsBtn) addNewsBtn.disabled = !canCreateContent;
 
   $('auth-view')!.hidden = true;
   $('app-view')!.hidden = false;
   hideBanner();
+  if (mode === 'github' && !state.actor.isAdmin && !state.actor.memberSlug) {
+    setBanner(
+      `Signed in as @${state.actor.login}, which is not linked to any member YAML (links.github). All forms are read-only until @${state.auth.owner} links your GitHub account.`,
+      'error'
+    );
+  }
   updateToolbarCounts();
   renderAll();
 }
@@ -705,7 +921,7 @@ const LABEL_CLS = 'block text-xs font-medium text-[var(--text-muted)]';
 
 function renderSidebarList(
   containerId: string,
-  items: Array<{ slug: string; title: string; subtitle: string }>,
+  items: Array<{ slug: string; title: string; subtitle: string; locked?: boolean }>,
   selectedSlug: string,
   onSelect: (slug: string) => void
 ) {
@@ -728,7 +944,8 @@ function renderSidebarList(
         ? 'liquid-recess border-[var(--accent-border)] text-[var(--text)]'
         : 'text-[var(--text-muted)] hover:bg-[var(--surface-muted)]/60 hover:text-[var(--text)]'
     }`;
-    btn.innerHTML = `<div class="truncate text-xs font-semibold text-[var(--text)]">${esc(item.title || item.slug)}</div><div class="truncate font-mono text-[11px] text-[var(--text-muted)]">${esc(item.subtitle)}</div>`;
+    const lockPrefix = item.locked ? '🔒 ' : '';
+    btn.innerHTML = `<div class="truncate text-xs font-semibold text-[var(--text)]">${lockPrefix}${esc(item.title || item.slug)}</div><div class="truncate font-mono text-[11px] text-[var(--text-muted)]">${esc(item.subtitle)}</div>`;
     btn.addEventListener('click', () => onSelect(item.slug));
     el.appendChild(btn);
   });
@@ -737,7 +954,12 @@ function renderSidebarList(
 function renderMemberEditor() {
   renderSidebarList(
     'members-sidebar',
-    state.members.map((m) => ({ slug: m.slug, title: m.name, subtitle: m.role || m.slug })),
+    state.members.map((m) => ({
+      slug: m.slug,
+      title: m.name,
+      subtitle: m.role || m.slug,
+      locked: state.mode === 'github' && !canEditMember(state.actor, m.slug),
+    })),
     state.selectedMemberSlug,
     (slug) => {
       state.selectedMemberSlug = slug;
@@ -1130,6 +1352,28 @@ function renderMemberEditor() {
     markDirty();
     renderMemberEditor();
   });
+
+  if (state.mode === 'github' && !state.actor.isAdmin) {
+    if (!canEditMember(state.actor, m.slug)) {
+      applyReadOnlyLock(
+        root,
+        `Locked: Only ${m.name} or @${state.auth.owner} can edit this profile.`
+      );
+    } else {
+      const delBtn = $('delete-member-btn');
+      if (delBtn) delBtn.hidden = true;
+      const slugInp = root.querySelector<HTMLInputElement>('[data-m="slug"]');
+      if (slugInp) {
+        slugInp.disabled = true;
+        slugInp.title = 'Only repository admin can change member slugs.';
+      }
+      const ghInp = root.querySelector<HTMLInputElement>('[data-m-link="github"]');
+      if (ghInp) {
+        ghInp.disabled = true;
+        ghInp.title = 'GitHub link controls login identity and cannot be changed here.';
+      }
+    }
+  }
 }
 
 function renderProjectEditor() {
@@ -1139,6 +1383,7 @@ function renderProjectEditor() {
       slug: p.slug,
       title: p.title,
       subtitle: `${p.category} · ${p.year}`,
+      locked: state.mode === 'github' && !canEditProject(state.actor, p, !p.originalSlug),
     })),
     state.selectedProjectSlug,
     (slug) => {
@@ -1389,12 +1634,22 @@ function renderProjectEditor() {
     });
   });
 
+  const baseProjSnapshot = p.originalSlug
+    ? state.baseProjects.find((x) => x.slug === p.originalSlug)
+    : undefined;
+  const lockedCoAuthors = new Set(
+    state.mode === 'github' && !state.actor.isAdmin && baseProjSnapshot
+      ? baseProjSnapshot.members.map((bm) => bm.member)
+      : []
+  );
+
   const renderAssignedMembers = () => {
     const list = $('p-members-list')!;
     list.innerHTML = '';
     p.members.forEach((pm, idx) => {
       const row = document.createElement('div');
       row.className = 'flex flex-col gap-2 sm:flex-row';
+      const isProtectedCoAuthor = lockedCoAuthors.has(pm.member);
       const opts = state.members
         .map(
           (m) =>
@@ -1402,9 +1657,9 @@ function renderProjectEditor() {
         )
         .join('');
       row.innerHTML = `
-        <select class="${INPUT_CLS} text-xs sm:w-56">${opts}</select>
+        <select ${isProtectedCoAuthor ? 'disabled' : ''} class="${INPUT_CLS} text-xs sm:w-56">${opts}</select>
         <input type="text" placeholder="Role on project" value="${esc(pm.role)}" class="${INPUT_CLS} text-xs" />
-        <button type="button" class="btn-press liquid-recess rounded-xl px-3 py-2 text-xs text-red-500">×</button>
+        <button type="button" ${isProtectedCoAuthor ? 'disabled title="Existing co-contributors cannot be removed by members"' : ''} class="btn-press liquid-recess rounded-xl px-3 py-2 text-xs text-red-500 disabled:opacity-35">×</button>
       `;
       row.querySelector('select')!.addEventListener('change', (e) => {
         pm.member = (e.target as HTMLSelectElement).value;
@@ -1415,6 +1670,7 @@ function renderProjectEditor() {
         markDirty();
       });
       row.querySelector('button')!.addEventListener('click', () => {
+        if (isProtectedCoAuthor) return;
         p.members.splice(idx, 1);
         markDirty();
         renderAssignedMembers();
@@ -1534,6 +1790,23 @@ function renderProjectEditor() {
     renderProjectEditor();
     renderHomepageEditor();
   });
+
+  if (state.mode === 'github' && !state.actor.isAdmin) {
+    if (!canEditProject(state.actor, p, !p.originalSlug)) {
+      applyReadOnlyLock(
+        root,
+        `Locked: You are not listed as a contributor on "${p.title}".`
+      );
+    } else if (!canDeleteProject(state.actor, baseProjSnapshot)) {
+      const delBtn = $('delete-project-btn');
+      if (delBtn) delBtn.hidden = true;
+      const slugInp = root.querySelector<HTMLInputElement>('[data-p="slug"]');
+      if (slugInp) {
+        slugInp.disabled = true;
+        slugInp.title = 'Shared group project slugs cannot be renamed by a single contributor.';
+      }
+    }
+  }
 }
 
 function renderNewsEditor() {
@@ -1543,6 +1816,7 @@ function renderNewsEditor() {
       slug: u.slug,
       title: u.title,
       subtitle: `${u.publishedAt} · ${u.type}${u.draft ? ' · draft' : ''}`,
+      locked: state.mode === 'github' && !canEditUpdate(state.actor, u, !u.originalSlug),
     })),
     state.selectedUpdateSlug,
     (slug) => {
@@ -1762,6 +2036,32 @@ function renderNewsEditor() {
     markDirty();
     renderNewsEditor();
   });
+
+  if (state.mode === 'github' && !state.actor.isAdmin) {
+    const baseUpdSnapshot = u.originalSlug
+      ? state.baseUpdates.find((x) => x.slug === u.originalSlug)
+      : undefined;
+    if (!canEditUpdate(state.actor, u, !u.originalSlug)) {
+      applyReadOnlyLock(
+        root,
+        `Locked: Only listed authors or @${state.auth.owner} can edit "${u.title}".`
+      );
+    } else {
+      if (!canDeleteUpdate(state.actor, baseUpdSnapshot)) {
+        const delBtn = $('delete-news-btn');
+        if (delBtn) delBtn.hidden = true;
+      }
+      if (state.actor.memberSlug) {
+        const ownAuthorCb = root.querySelector<HTMLInputElement>(
+          `[data-u-author="${CSS.escape(state.actor.memberSlug)}"]`
+        );
+        if (ownAuthorCb) {
+          ownAuthorCb.disabled = true;
+          ownAuthorCb.title = 'You must remain listed as an author on your own update.';
+        }
+      }
+    }
+  }
 }
 
 function renderHomepageEditor() {
@@ -2156,6 +2456,13 @@ function renderHomepageEditor() {
     markDirty();
     renderSocials();
   });
+
+  if (state.mode === 'github' && !state.actor.isAdmin) {
+    applyReadOnlyLock(
+      root,
+      `Admin only — only @${state.auth.owner} can edit site settings and homepage layout.`
+    );
+  }
 }
 
 function renderAll() {
@@ -2220,10 +2527,77 @@ async function pushToGitHub() {
     return;
   }
 
+  const { owner, repo, branch } = state.auth;
+  const currentSerialized = computeBaselineMap(state.site, state.members, state.projects, state.updates);
+  const activePaths = new Set<string>(currentSerialized.keys());
+
+  const filesToWrite: Array<{ path: string; content: string; encoding: 'utf-8' | 'base64' }> = [];
+  for (const [imgPath, item] of state.pendingUploads.entries()) {
+    filesToWrite.push({ path: imgPath, content: item.base64, encoding: 'base64' });
+  }
+  for (const [filePath, text] of currentSerialized.entries()) {
+    if (state.baselineSerialized.get(filePath) !== text) {
+      filesToWrite.push({ path: filePath, content: text, encoding: 'utf-8' });
+    }
+  }
+
+  const candidateDeletes = Array.from(state.deletedFiles).filter((delPath) => !activePaths.has(delPath));
+  if (filesToWrite.length === 0 && candidateDeletes.length === 0) {
+    setBanner('No changes to push.');
+    return;
+  }
+
+  if (!state.actor.isAdmin) {
+    const memberByPath = new Map(state.members.map((m) => [`src/content/members/${m.slug}.yaml`, m]));
+    const projectByPath = new Map(state.projects.map((p) => [`src/content/projects/${p.slug}.md`, p]));
+    const updateByPath = new Map(state.updates.map((u) => [`src/content/updates/${u.slug}.md`, u]));
+
+    const changedFiles: ParsedPrFile[] = filesToWrite.map((f) => {
+      const status = state.baselineSerialized.has(f.path) ? 'modified' : 'added';
+      const entry: ParsedPrFile = { filename: f.path, status };
+      const m = memberByPath.get(f.path);
+      if (m) entry.parsedMember = { githubUrl: m.links.github };
+      const p = projectByPath.get(f.path);
+      if (p) entry.parsedProject = { members: p.members.map((pm) => pm.member), assets: collectProjectAssets(p) };
+      const u = updateByPath.get(f.path);
+      if (u) entry.parsedUpdate = { authors: u.authors, assets: collectUpdateAssets(u) };
+      return entry;
+    });
+
+    for (const delPath of candidateDeletes) {
+      changedFiles.push({ filename: delPath, status: 'removed' });
+    }
+
+    const ownershipCheck = evaluatePrChanges({
+      prAuthorLogin: state.actor.login,
+      repoOwnerLogin: owner,
+      baseMembers: state.baseMembers.map((m) => ({
+        slug: m.slug,
+        githubUrl: m.links.github,
+        avatar: m.avatar,
+      })),
+      baseProjects: state.baseProjects.map((p) => ({
+        slug: p.slug,
+        members: p.members.map((pm) => pm.member),
+        assets: collectProjectAssets(p),
+      })),
+      baseUpdates: state.baseUpdates.map((u) => ({
+        slug: u.slug,
+        authors: u.authors,
+        assets: collectUpdateAssets(u),
+      })),
+      changedFiles,
+    });
+
+    if (!ownershipCheck.allowed) {
+      setBanner(`Cannot submit: ${ownershipCheck.violations.join(' ')}`, 'error');
+      return;
+    }
+  }
+
   state.isPublishing = true;
   updateToolbarCounts();
   try {
-    const { owner, repo, branch } = state.auth;
     setBanner('Checking branch HEAD on GitHub...');
     const refRes = await ghRequest(`/git/ref/heads/${encodeURIComponent(branch)}`);
     const headSha = refRes.object.sha as string;
@@ -2235,101 +2609,6 @@ async function pushToGitHub() {
         .filter((t) => t.type === 'blob')
         .map((t) => t.path)
     );
-
-    const filesToWrite: Array<{ path: string; content: string; encoding: 'utf-8' | 'base64' }> = [];
-
-    for (const [imgPath, item] of state.pendingUploads.entries()) {
-      filesToWrite.push({ path: imgPath, content: item.base64, encoding: 'base64' });
-    }
-
-    filesToWrite.push({
-      path: 'src/config/site.json',
-      content: `${JSON.stringify(state.site, null, 2)}\n`,
-      encoding: 'utf-8',
-    });
-
-    const activePaths = new Set<string>(['src/config/site.json']);
-
-    for (const m of state.members) {
-      const filePath = `src/content/members/${m.slug}.yaml`;
-      activePaths.add(filePath);
-      const yaml = serializeSimpleYaml({
-        name: m.name,
-        handle: m.handle || undefined,
-        role: m.role,
-        location: m.location || undefined,
-        focusAreas: m.focusAreas,
-        shortBio: m.shortBio || undefined,
-        bio: m.bio,
-        story: m.story.filter(Boolean),
-        hobbies: m.hobbies.filter((h) => h.title || h.description) as unknown as YamlValue[],
-        avatar: m.avatar || undefined,
-        avatarAlt: m.avatar && m.avatarAlt ? m.avatarAlt : undefined,
-        joinedYear: m.joinedYear,
-        order: m.order,
-        education: m.education.filter((e) => e.degree || e.institution) as unknown as YamlValue[],
-        languages: m.languages.filter((l) => l.name) as unknown as YamlValue[],
-        techStack: m.techStack,
-        links: m.links as unknown as YamlValue,
-      });
-      filesToWrite.push({ path: filePath, content: `${yaml}\n`, encoding: 'utf-8' });
-    }
-
-    for (const p of state.projects) {
-      const filePath = `src/content/projects/${p.slug}.md`;
-      activePaths.add(filePath);
-      const md = serializeMarkdownDocument(
-        {
-          title: p.title,
-          tagline: p.tagline,
-          category: p.category,
-          ownership: p.ownership,
-          ownershipNote: p.ownershipNote || undefined,
-          status: p.status,
-          year: p.year,
-          version: p.version || undefined,
-          lookingFor: p.lookingFor,
-          demoEmbedUrl: p.demoEmbedUrl || undefined,
-          featured: p.featured,
-          featuredOrder: p.featured ? p.featuredOrder : undefined,
-          coverImage: p.coverImage,
-          coverAlt: p.coverAlt,
-          gallery: p.gallery.map((g) => ({
-            type: g.type,
-            src: g.src,
-            alt: g.alt,
-            ...(g.caption ? { caption: g.caption } : {}),
-          })) as unknown as YamlValue[],
-          techStack: p.techStack,
-          members: p.members as unknown as YamlValue[],
-          externalCollaborators: p.externalCollaborators as unknown as YamlValue[],
-          links: p.links as unknown as YamlValue,
-        },
-        p.body
-      );
-      filesToWrite.push({ path: filePath, content: md, encoding: 'utf-8' });
-    }
-
-    for (const u of state.updates) {
-      const filePath = `src/content/updates/${u.slug}.md`;
-      activePaths.add(filePath);
-      const md = serializeMarkdownDocument(
-        {
-          title: u.title,
-          description: u.description,
-          publishedAt: u.publishedAt,
-          type: u.type,
-          authors: u.authors,
-          relatedProject: u.relatedProject || undefined,
-          tags: u.tags,
-          coverImage: u.coverImage || undefined,
-          coverAlt: u.coverImage && u.coverAlt ? u.coverAlt : undefined,
-          draft: u.draft,
-        },
-        u.body
-      );
-      filesToWrite.push({ path: filePath, content: md, encoding: 'utf-8' });
-    }
 
     const treeEntries: Array<{
       path: string;
@@ -2348,13 +2627,18 @@ async function pushToGitHub() {
       treeEntries.push({ path: item.path, mode: '100644', type: 'blob', sha: blobRes.sha });
     }
 
-    for (const delPath of state.deletedFiles) {
-      if (existingPaths.has(delPath) && !activePaths.has(delPath)) {
+    for (const delPath of candidateDeletes) {
+      if (existingPaths.has(delPath)) {
         treeEntries.push({ path: delPath, mode: '100644', type: 'blob', sha: null });
       }
     }
 
-    setBanner('Creating commit and pushing to branch...');
+    if (treeEntries.length === 0) {
+      setBanner('No repository file changes detected.');
+      return;
+    }
+
+    setBanner(state.actor.isAdmin ? 'Creating commit and pushing to branch...' : 'Creating commit and Pull Request...');
     const newTree = await ghRequest('/git/trees', {
       method: 'POST',
       body: JSON.stringify({ base_tree: baseTreeSha, tree: treeEntries }),
@@ -2363,43 +2647,84 @@ async function pushToGitHub() {
     const newCommit = await ghRequest('/git/commits', {
       method: 'POST',
       body: JSON.stringify({
-        message: `Update content via Offscript Admin (${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC)`,
+        message: `Update content via Offscript Admin by @${state.actor.login} (${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC)`,
         tree: newTree.sha,
         parents: [headSha],
       }),
     });
-
-    await ghRequest(`/git/refs/heads/${encodeURIComponent(branch)}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ sha: newCommit.sha, force: false }),
-    });
-
-    state.members.forEach((m) => (m.originalSlug = m.slug));
-    state.projects.forEach((p) => (p.originalSlug = p.slug));
-    state.updates.forEach((u) => (u.originalSlug = u.slug));
-    state.deletedFiles.clear();
-    state.pendingUploads.clear();
-    state.isDirty = false;
 
     const liveUrl =
       repo.toLowerCase() === `${owner.toLowerCase()}.github.io`
         ? `https://${owner.toLowerCase()}.github.io/`
         : `https://${owner.toLowerCase()}.github.io/${encodeURIComponent(repo)}/`;
 
-    setBanner(
-      'Pushed to GitHub. GitHub Actions will rebuild and deploy the updated site shortly.',
-      'success',
-      [
-        { label: 'Commit', href: `https://github.com/${owner}/${repo}/commit/${newCommit.sha}` },
-        { label: 'Actions', href: `https://github.com/${owner}/${repo}/actions` },
-        { label: 'Live Site', href: liveUrl },
-      ]
-    );
+    if (state.actor.isAdmin) {
+      await ghRequest(`/git/refs/heads/${encodeURIComponent(branch)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ sha: newCommit.sha, force: false }),
+      });
+
+      state.members.forEach((m) => (m.originalSlug = m.slug));
+      state.projects.forEach((p) => (p.originalSlug = p.slug));
+      state.updates.forEach((u) => (u.originalSlug = u.slug));
+      state.baseMembers = clone(state.members);
+      state.baseProjects = clone(state.projects);
+      state.baseUpdates = clone(state.updates);
+      state.baselineSerialized = currentSerialized;
+      state.deletedFiles.clear();
+      state.pendingUploads.clear();
+      state.isDirty = false;
+
+      setBanner(
+        'Pushed directly to main. GitHub Actions will rebuild and deploy the updated site shortly.',
+        'success',
+        [
+          { label: 'Commit', href: `https://github.com/${owner}/${repo}/commit/${newCommit.sha}` },
+          { label: 'Actions', href: `https://github.com/${owner}/${repo}/actions` },
+          { label: 'Live Site', href: liveUrl },
+        ]
+      );
+    } else {
+      const branchName = `member/${slugify(state.actor.login) || 'contributor'}-${Date.now().toString(36)}`;
+      await ghRequest('/git/refs', {
+        method: 'POST',
+        body: JSON.stringify({ ref: `refs/heads/${branchName}`, sha: newCommit.sha }),
+      });
+
+      const changedList = [
+        ...filesToWrite.map((f) => `- \`${f.path}\``),
+        ...candidateDeletes.filter((d) => existingPaths.has(d)).map((d) => `- \`${d}\` (deleted)`),
+      ].join('\n');
+
+      const prRes = await ghRequest('/pulls', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: `Update Offscript content by @${state.actor.login}`,
+          head: branchName,
+          base: branch,
+          body: `Submitted via Offscript Admin by \`@${state.actor.login}\` (\`${state.actor.memberSlug}\`).\n\n### Changed files\n${changedList}`,
+        }),
+      });
+
+      state.deletedFiles.clear();
+      state.pendingUploads.clear();
+      state.isDirty = false;
+
+      setBanner(
+        `Submitted PR #${prRes.number}. GitHub will validate, auto-merge, and redeploy within ~1–2 minutes.`,
+        'success',
+        [
+          { label: `PR #${prRes.number}`, href: prRes.html_url },
+          { label: 'Actions', href: `https://github.com/${owner}/${repo}/actions` },
+          { label: 'Live Site', href: liveUrl },
+        ]
+      );
+    }
   } catch (err) {
     const e = err as Error & { status?: number };
     const msg =
       e.status === 401 || e.status === 403
-        ? 'Invalid token or missing Contents: Read and write permission.'
+        ? 'Invalid token or missing repository write permission (Collaborators need Classic token with public_repo).'
         : e.message || 'Push failed.';
     setBanner(`Push failed: ${msg}`, 'error');
   } finally {
@@ -2527,7 +2852,8 @@ function bindEvents() {
     let slug = 'new-project';
     let i = 2;
     while (state.projects.some((p) => p.slug === slug)) slug = `new-project-${i++}`;
-    const defaultMember = state.members[0]?.slug ?? '';
+    const defaultMember =
+      (!state.actor.isAdmin && state.actor.memberSlug) || state.members[0]?.slug || '';
     state.projects.push({
       slug,
       title: 'New Project',
@@ -2558,7 +2884,8 @@ function bindEvents() {
     let slug = `${today}-update`;
     let i = 2;
     while (state.updates.some((u) => u.slug === slug)) slug = `${today}-update-${i++}`;
-    const defaultAuthor = state.members[0]?.slug;
+    const defaultAuthor =
+      (!state.actor.isAdmin && state.actor.memberSlug) || state.members[0]?.slug;
     state.updates.push({
       slug,
       title: 'New Update',
