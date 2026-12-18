@@ -1,0 +1,31 @@
+name: "Emre Özdemir"
+handle: "emreadam"
+role: "Developer"
+location: "Istanbul, Turkey"
+focusAreas:
+  - "Game Development and 3D Modelling"
+shortBio: "Indie Game Developer"
+bio: "Computer Engineer, Game Developer and 3D artist. "
+joinedYear: 2026
+order: 3
+education:
+  - degree: "BSc in Computer Engineering"
+    institution: "Beykent University"
+    period: "2022-2026"
+languages:
+  - name: "Turkish"
+    level: "Native"
+  - name: "English"
+    level: "C1"
+techStack:
+  - "Blender"
+  - "Godot"
+  - "Photoshop"
+  - "Capcut"
+  - "FL Studio"
+  - "Figma"
+links:
+  github: "https://github.com/Emreadam1"
+  linkedin: "https://www.linkedin.com/in/emre-%C3%B6zdemir-838393197/"
+  itchio: "https://itch.io/profile/twin-origins"
+  email: "emreozdemir1402@gmail.com"
